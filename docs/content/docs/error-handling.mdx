@@ -198,6 +198,8 @@ Two errors come from the rules for [business keys](/docs/business-keys). They ad
 
 A business key calling a console, actor or memory route (listing actors or reading one, a memory by id, memory stats, promotions, conflict review) gets a plain `AuthorizationError` (`MemsyAuthorizationError` in Node) with `error_code` `business_key_not_allowed`. It reads only through search.
 
+Listing events (`events.list()`) with a business key gets a plain `AuthorizationError` (`MemsyAuthorizationError` in Node) with `error_code` `user_required` (403). So does an older key that isn't linked to a team member.
+
 `scope_not_allowed_for_business_key` (400) comes only from the dashboard and the HTTP API's key routes, which the SDKs don't call, so it has no class.
 
 ```python

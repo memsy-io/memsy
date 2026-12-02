@@ -109,7 +109,7 @@ Those memories are tied to that member or application, and the rules above apply
 
 Memories written before 9 November 2026, or added from the dashboard, aren't tied to anyone's key. A search with a matching `actor_id` can return them. That's why your end users' ids need a prefix such as `cust_42`: it keeps them from clashing with your team's actor ids.
 
-A business key reads only through search, always for one `actor_id`. The console, actor and memory routes are refused with `business_key_not_allowed`: listing actors or reading one actor, reading a memory by id, memory stats, promotions and conflict review.
+A business key reads only through search, always for one `actor_id`. The console, actor and memory routes are refused with `business_key_not_allowed`: listing actors or reading one actor, reading a memory by id, memory stats, promotions and conflict review. Listing events (`events.list()`) is refused too, with `user_required` (403): events are only listed for a signed-in member or a personal API key.
 
 Connectors are for team members, so a business key calling a connector route is refused with `owner_not_allowed`. Over the HTTP API, a business key also can't create private memories: setting `owner_user_id` on ingest is refused with `owner_not_allowed`.
 
@@ -169,6 +169,7 @@ If a key leaks, rotate it with **Stop now**, or revoke it and then generate a ne
 | `actor_id_required` | 400 | A business key searches without `actor_id` | `ActorIdRequiredError` | `MemsyActorIdRequiredError` |
 | `owner_not_allowed` | 403 | A business key calls a connector route. Over the HTTP API, also: a business key sets `owner_user_id` on ingest, or any key sets an `owner_user_id` that isn't its own user | `OwnerNotAllowedError` | `MemsyOwnerNotAllowedError` |
 | `business_key_not_allowed` | 403 | A business key calls a console, actor or memory route (see above) | `AuthorizationError` | `MemsyAuthorizationError` |
+| `user_required` | 403 | A business key lists events (`events.list()`). An older key that isn't linked to a team member gets this too | `AuthorizationError` | `MemsyAuthorizationError` |
 
 `OwnerNotAllowedError` is a kind of `AuthorizationError` (`MemsyAuthorizationError` in Node), so existing handlers still catch it. See [Error handling](/docs/error-handling).
 
@@ -190,10 +191,11 @@ Creating or rotating a business key with the `admin` scope is refused with `scop
   </Accordion>
 
   <Accordion title="Do existing keys break?">
-    They keep working, but two things change for personal memories (shared team, role and org knowledge is unchanged):
+    They keep working, but a few things change (shared team, role and org knowledge is unchanged):
 
     - A personal memory written with a key since 9 November 2026 is visible only to keys of the same member, or the same application. This applies to those memories right away, not only to new ones.
     - An older key that isn't linked to a team member or an application no longer sees personal memories written with a member's or an application's key. It still sees shared knowledge, and personal memories that aren't tied to any key.
+    - An older key that isn't linked to a team member can no longer list events (`events.list()`). It gets 403 `user_required`.
   </Accordion>
 
   <Accordion title="What about memories written before 9 November 2026?">
