@@ -68,6 +68,20 @@ export interface EventPayload {
   teamId?: string;
   ts?: string;
   metadata?: string;
+  // Per-EVENT provenance, so it lives on the body. The request-level half
+  // (surface, capture mode) travels as headers — see BaseClientOptions.
+  //
+  // Not a substitute for `metadata`: core stores that blob unindexed, so
+  // nothing inside it can be filtered on, whereas these three can.
+  /** The object this came from — a file id, "{repo}:{path}", "{bucket}/{key}". */
+  sourceId?: string;
+  /**
+   * Who the SOURCE SYSTEM says wrote this, which need not be the actor: one
+   * shared connection is a single actor but many authors.
+   */
+  sourceAuthorEmail?: string;
+  /** The same person as a stable provider id, for when the address is withheld. */
+  sourceAuthorId?: string;
 }
 
 export function serializeEvent(e: EventPayload): Record<string, unknown> {
@@ -81,6 +95,16 @@ export function serializeEvent(e: EventPayload): Record<string, unknown> {
   if (e.teamId !== undefined) out.team_id = e.teamId;
   if (e.ts !== undefined) out.ts = e.ts;
   if (e.metadata !== undefined) out.metadata = e.metadata;
+  // Truthiness, not `!== undefined`, and for the same reason `surface` uses
+  // it: `sourceId: row.fileId ?? ""` is a natural-looking default that sends a
+  // blank, and a blank matches no real object while also being invisible to
+  // "events with no source" — the field exists. Core collapses these too; this
+  // just stops the round trip.
+  //
+  // Note truthiness does NOT catch "   ", which is why core strips as well.
+  if (e.sourceId) out.source_id = e.sourceId;
+  if (e.sourceAuthorEmail) out.source_author_email = e.sourceAuthorEmail;
+  if (e.sourceAuthorId) out.source_author_id = e.sourceAuthorId;
   return out;
 }
 
@@ -500,27 +524,39 @@ export function parseMemoryStatsResponse(d: Record<string, unknown>): MemoryStat
 
 // ── Control plane: identity, billing, usage, keys, events, interest ──────────
 
+export interface MeApp {
+  id: string;
+  name: string;
+}
+
+/** For a business key, customerId, email and userId are null and `app` is set. */
 export interface MeResponse {
-  customerId: string;
-  email: string;
+  customerId: string | null;
+  email: string | null;
   tier: string;
   isSuperadmin: boolean;
   orgId: string;
   isBillingAdmin: boolean;
   userId: string | null;
   orgRole: string | null;
+  /** user | business | legacy; null for sessions. */
+  keyKind: string | null;
+  app: MeApp | null;
 }
 
 export function parseMeResponse(d: Record<string, unknown>): MeResponse {
+  const app = d.app as Record<string, unknown> | null | undefined;
   return {
-    customerId: String(d.customer_id),
-    email: String(d.email),
+    customerId: asStringOrNull(d.customer_id),
+    email: asStringOrNull(d.email),
     tier: String(d.tier),
     isSuperadmin: Boolean(d.is_superadmin),
     orgId: String(d.org_id),
     isBillingAdmin: Boolean(d.is_billing_admin),
     userId: asStringOrNull(d.user_id),
     orgRole: asStringOrNull(d.org_role),
+    keyKind: asStringOrNull(d.key_kind),
+    app: app ? { id: String(app.id), name: String(app.name) } : null,
   };
 }
 
