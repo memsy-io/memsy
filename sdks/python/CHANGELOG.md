@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Business key errors**: three typed exceptions for the rules on business keys
+- **Business key errors**: two typed exceptions for the rules on business keys
   (`msy_biz_…` keys that act as an application). All are exported from `memsy`.
   - `ActorIdRequiredError` (400, `actor_id_required`): a business key searched without
     `actor_id`.

@@ -375,7 +375,7 @@ def _refusal(mock_request, status_code, error, message):
 
 
 class TestBusinessKeyErrors:
-    """The three business-key error codes, spelled exactly as the servers send them."""
+    """The two business-key error codes, spelled exactly as the servers send them."""
 
     @patch("httpx.Client.request")
     def test_400_actor_id_required(self, mock_request, client):
@@ -394,7 +394,7 @@ class TestBusinessKeyErrors:
         assert exc_info.value.detail == "A business key must send actor_id with every search."
 
     @patch("httpx.Client.request")
-    def test_403_owner_not_allowed_on_ingest(self, mock_request, client):
+    def test_403_owner_not_allowed(self, mock_request, client):
         _refusal(
             mock_request,
             403,
