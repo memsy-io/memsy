@@ -521,7 +521,9 @@ type IngestParamsType = Static<typeof IngestParams>;
 type ListMemoriesParamsType = Static<typeof ListMemoriesParams>;
 type UseOrgParamsType = Static<typeof UseOrgParams>;
 
-export default definePluginEntry({
+// Annotated because the inferred type lives in a hashed, non-exported openclaw
+// chunk, which declaration emit can't name (TS2742) and fails the build.
+const plugin: ReturnType<typeof definePluginEntry> = definePluginEntry({
   id: "memsy",
   name: "Memsy",
   description:
@@ -943,3 +945,5 @@ export default definePluginEntry({
     });
   },
 });
+
+export default plugin;
