@@ -16,6 +16,12 @@ import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 const DEFAULT_BASE_URL = "https://api.memsy.io/v1";
 const DEFAULT_CONTEXT_LIMIT = 6;
 
+// Read from the manifest at runtime (dist/index.js -> ../package.json) so the
+// version memsy-core records as source_version can't drift from the release.
+const VERSION: string = JSON.parse(
+  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+).version;
+
 interface PluginConfig {
   apiKey?: string;
   baseUrl?: string;
@@ -50,6 +56,10 @@ function authHeaders(apiKey: string): Record<string, string> {
   return {
     Authorization: `Bearer ${apiKey}`,
     "Content-Type": "application/json",
+    // Provenance: memsy-core maps this surface to plugin/openclaw. Every write is an
+    // agent-chosen memsy_ingest call, so capture is always explicit.
+    "X-Memsy-Surface": `openclaw/${VERSION}`,
+    "X-Memsy-Capture": "explicit",
   };
 }
 
