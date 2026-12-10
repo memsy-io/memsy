@@ -10,6 +10,12 @@ by pulling the repo and re-running `./install.sh` — see the README's
 
 ## [Unreleased]
 
+### Added
+- Source tracking: every request sends `X-Memsy-Surface: openclaw/<version>` (read
+  from `package.json`) and `X-Memsy-Capture: explicit`, so memsy-core records
+  OpenClaw memories as `plugin` / `openclaw` and they can be filtered by source in
+  the console. Every write is an agent-chosen `memsy_ingest` call, hence `explicit`.
+
 ## [0.1.0]
 
 ### Added

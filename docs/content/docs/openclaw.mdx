@@ -9,7 +9,7 @@ Add Memsy to your [OpenClaw](https://openclaw.ai) gateway to give your agent per
 
 - Node.js 22+
 - [OpenClaw](https://openclaw.ai) gateway running
-- Memsy API key — [app.memsy.io](https://app.memsy.io) → Settings → API Keys
+- Memsy **user** API key (`msy_…`) — [app.memsy.io](https://app.memsy.io) → Settings → API Keys. Don't use a [business key](/docs/business-keys) (`msy_biz_…`): it can't list memories, so auto-context and `memsy_list_memories` are refused.
 
 ## Install
 
