@@ -29,7 +29,7 @@ This page describes how Memsy handles your data today: the security controls in 
 
 - Memsy stores only a SHA-256 hash of each key. The full key is shown once, when it is created.
 - Keys carry scopes: `read`, `write`, and `admin`. Business (app) keys can't hold `admin`.
-- A key can have an expiry date. A revoked key stops working immediately.
+- A key can have an expiry date. A revoked key stops working within a few minutes at most.
 - Your key is stored in plain text in `~/.memsy/config.json` (or `.memsy/config.json` in your project), created with `chmod 600`. The MCP server warns if the file is world-readable.
 
 ### Secret redaction
@@ -65,9 +65,9 @@ The SDKs, the MCP server, and the plugins only send what you or your agent pass 
 |---|---|---|
 | **SDKs / REST API** | The events you pass to `ingest`. | You decide what to send. |
 | **MCP server** | Content your agent passes to the `memsy_ingest` tool. | Your agent decides: when you ask it to remember something, or on its own if proactive mode is on (`MEMSY_PROACTIVE=on` in the Claude Code or Codex plugin). **Off** by default. |
-| **Claude Code plugin: turn sync** | The text of the latest user message and assistant reply. Tool calls, tool output, file contents, and diffs are **not** sent. | **Off.** Enable with `MEMSY_TURN_SYNC=on`. |
+| **Claude Code plugin: turn sync** | The text of the latest user message and assistant reply. Tool calls, tool output, file contents, and diffs are **not** sent. Anything quoted in the reply text is included. | **Off.** Enable with `MEMSY_TURN_SYNC=on`. |
 | **Claude Code plugin: checkpoint / index** | A summary you review and confirm before anything is stored. | Runs only when you invoke the command. |
-| **Codex plugin: turn sync** | Your prompt and Codex's final reply for each turn. Tool output is not sent. | **Off.** Enable with `MEMSY_TURN_SYNC=on`, then trust the hooks in `/hooks`. |
+| **Codex plugin: turn sync** | Your prompt and Codex's final reply for each turn. Tool output is not sent. | **Off.** Enable with `MEMSY_TURN_SYNC=on`, then trust the hooks in `/hooks` (again after each plugin update). |
 | **Hermes provider** | Every user message and assistant reply, a snapshot of the last few messages before Hermes compacts context, Hermes's own memory writes, and each user message as a search query. | **On** whenever the provider is enabled with an API key. |
 | **OpenClaw plugin** | Content your agent passes to its `memsy_ingest` tool, and the queries it passes to `memsy_search`. Conversation turns are **not** synced automatically. | Your agent decides: when you ask it to remember something, or on its own if proactive mode is on (`proactive` config or `MEMSY_PROACTIVE=on`). **Off** by default. |
 | **Connectors** | Only the sources you connect: public Slack channels you pick; Drive and OneDrive files or folders you pick; documentation files (`.md`, `.mdx`, `.txt` and similar, not code) from GitHub repos you pick; Notion pages you share on Notion's own consent screen; and every supported file in the one connected S3 bucket. | Off until an admin (or you, for personal connectors) connects one. |
@@ -91,11 +91,10 @@ To delete data, email [hello@memsy.io](mailto:hello@memsy.io). See the [Privacy 
 If you build a product on top of Memsy, these steps keep your users' data separate and limit what gets stored.
 
 - **One actor per end user.** Use a Business Key from your backend and send each user's own ID as the `actor_id`. Never reuse an ID across people.
-- **Keep secrets out of conversations.** Conversation text isn't redacted, so don't send passwords or keys through chat. Leave turn sync off in sessions where they come up.
+- **Keep secrets out of conversations.** Don't send passwords or keys through chat, and leave turn sync off in sessions where they come up.
 - **Connect only what you need.** Pick specific channels, files, and repositories instead of whole workspaces.
 - **Use short-lived keys.** Set an expiry on keys, use the narrowest scope that works (`read` for search-only services), and revoke a key as soon as a person or system no longer needs it.
 - **Keep keys server-side.** Call Memsy from your backend, not from browser or mobile code, so your key is never shipped to users.
-- **Protect local keys.** The MCP server saves your key in a local config file. Make sure only your user account can read it.
 
 ## Contact
 
