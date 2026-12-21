@@ -59,17 +59,18 @@ Request bodies and fields have size limits, and plan usage is enforced per organ
 
 ## What leaves your machine
 
-The SDKs, the MCP server, and the plugins only send what you or your agent explicitly pass to Memsy. Nothing is indexed from your filesystem or repository in the background.
+The SDKs, the MCP server, and the plugins only send what you or your agent pass to Memsy, plus conversation turns when turn sync or the Hermes provider is on. Nothing is indexed from your filesystem or repository in the background.
 
 | Surface | What is sent | Default |
 |---|---|---|
 | **SDKs / REST API** | The events you pass to `ingest`. | You decide what to send. |
-| **MCP server** | Content your agent passes to the `memsy_ingest` tool. | Your agent decides, when you ask it to remember something. |
+| **MCP server** | Content your agent passes to the `memsy_ingest` tool. | Your agent decides: when you ask it to remember something, or on its own if proactive mode is on (`MEMSY_PROACTIVE=on` in the Claude Code or Codex plugin). **Off** by default. |
 | **Claude Code plugin: turn sync** | The text of the latest user message and assistant reply. Tool calls, tool output, file contents, and diffs are **not** sent. | **Off.** Enable with `MEMSY_TURN_SYNC=on`. |
 | **Claude Code plugin: checkpoint / index** | A summary you review and confirm before anything is stored. | Runs only when you invoke the command. |
 | **Codex plugin: turn sync** | Your prompt and Codex's final reply for each turn. Tool output is not sent. | **Off.** Enable with `MEMSY_TURN_SYNC=on`, then trust the hooks in `/hooks`. |
-| **Hermes provider** | Every user message and assistant reply, a short summary of recent turns before Hermes compacts context, and Hermes's own memory writes. | **On** whenever the provider is enabled with an API key. |
-| **Connectors** | Only the sources you select: public Slack channels you pick, Drive and OneDrive files you pick, selected GitHub repos, Notion pages, S3 buckets. | Off until an admin (or you, for personal connectors) connects one. |
+| **Hermes provider** | Every user message and assistant reply, a snapshot of the last few messages before Hermes compacts context, Hermes's own memory writes, and each user message as a search query. | **On** whenever the provider is enabled with an API key. |
+| **OpenClaw plugin** | Content your agent passes to its `memsy_ingest` tool, and the queries it passes to `memsy_search`. Conversation turns are **not** synced automatically. | Your agent decides: when you ask it to remember something, or on its own if proactive mode is on (`proactive` config or `MEMSY_PROACTIVE=on`). **Off** by default. |
+| **Connectors** | Only the sources you connect: public Slack channels you pick; Drive and OneDrive files or folders you pick; documentation files (`.md`, `.mdx`, `.txt` and similar, not code) from GitHub repos you pick; Notion pages you share on Notion's own consent screen; and every supported file in the one connected S3 bucket. | Off until an admin (or you, for personal connectors) connects one. |
 
 <Warning>
   Memsy does not scrub secrets from conversation text. If turn sync or the Hermes provider is on, anything typed into the conversation, including a pasted API key, is sent and stored. See [Secret redaction](#secret-redaction).
@@ -81,7 +82,7 @@ The SDKs, the MCP server, and the plugins only send what you or your agent expli
 - Events and memories are kept for as long as your organization is active. There is no automatic expiry.
 - API usage logs are kept for up to 90 days.
 - There is no self-serve deletion API for memories yet.
-- Disconnecting a connector stops future syncs.
+- Disconnecting a connector stops future syncs and deletes its stored credentials. For GitHub, Google Drive, Notion, and Slack, Memsy also asks the provider to revoke its access. For S3 and OneDrive, revoke access yourself: rotate or delete the AWS keys you gave Memsy, or remove the app in your Microsoft account.
 
 To delete data, email [hello@memsy.io](mailto:hello@memsy.io). See the [Privacy Policy](https://memsy.io/privacy) for how deletion requests are handled.
 
