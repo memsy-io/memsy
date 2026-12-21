@@ -129,6 +129,10 @@ openclaw gateway restart
 
 A set config key wins; the env var applies only when the key is unset. Env vars go in `~/.openclaw/.env` so the gateway sees them — a shell `export` only reaches `openclaw chat` sessions launched from that shell.
 
+<Warning>
+  These three modes don't currently reach normal chat turns. The plugin delivers them through OpenClaw's `heartbeat_prompt_contribution` hook, which OpenClaw only runs for proactive automation jobs, not for messages you send. Until that's fixed, recall and store work only when you ask: *"what do you remember about X"* or *"remember that …"*.
+</Warning>
+
 ## Capabilities
 
 | Capability | Supported |
@@ -140,9 +144,9 @@ A set config key wins; the env var applies only when the key is unset. Env vars 
 | Onboarding (create/list roles+teams, set defaults) | ✓ (`memsy_set_defaults` persists to shared config) |
 | Channel-agnostic memory | ✓ |
 | Multi-org / profiles | ✓ |
-| Session-start auto-context | ✓ (`sessionAutoContext` config / `MEMSY_SESSION_AUTOCONTEXT=on`; surfaced via the prompt-contribution hook, limit default 6, max 20) |
-| Proactive store mode | ✓ (`proactive` config / `MEMSY_PROACTIVE=on`) |
-| Confirm-before-store mode | ✓ (`confirmStore` config / `MEMSY_CONFIRM_STORE=on`) |
+| Session-start auto-context | Partial (`sessionAutoContext` config / `MEMSY_SESSION_AUTOCONTEXT=on`; not yet injected into chat turns, see [Modes](#modes)) |
+| Proactive store mode | Partial (`proactive` config / `MEMSY_PROACTIVE=on`; not yet applied to chat turns, see [Modes](#modes)) |
+| Confirm-before-store mode | Partial (`confirmStore` config / `MEMSY_CONFIRM_STORE=on`; not yet applied to chat turns, see [Modes](#modes)) |
 
 ## Troubleshooting
 

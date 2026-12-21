@@ -73,7 +73,7 @@ Sync content into Memsy automatically, no SDK code required: Slack, Google Drive
 Memsy plugs directly into your coding agent or assistant:
 
 - **[MCP server](https://docs.memsy.io/docs/mcp)** — works with any MCP-compatible client (Cursor, Claude Desktop, etc.)
-- **[Claude Code](https://docs.memsy.io/docs/claude-code)**, **[Codex](https://docs.memsy.io/docs/codex)**, and **[Hermes Agent](https://docs.memsy.io/docs/hermes)** plugins — native memory, no MCP layer
+- **[Claude Code](https://docs.memsy.io/docs/claude-code)**, **[Codex](https://docs.memsy.io/docs/codex)**, **[Hermes Agent](https://docs.memsy.io/docs/hermes)**, and **[OpenClaw](https://docs.memsy.io/docs/openclaw)** plugins — native memory, no MCP layer
 
 ## Repository Structure
 
