@@ -1,0 +1,101 @@
+---
+title: Security and Data Handling
+description: How Memsy stores and protects your data.
+---
+
+This page describes how Memsy handles your data today: the security controls in place, what leaves your machine, how long data is kept, and the limits you should know about before you send sensitive content.
+
+## Security controls
+
+### Encryption
+
+- **In transit.** All connections to the Memsy API use HTTPS with TLS 1.2 or higher.
+- **At rest.** The Postgres database and the object storage that holds memory vectors, backups, and uploaded files are encrypted with AWS KMS keys that Memsy manages and rotates. Object storage refuses unencrypted writes.
+- **Connector credentials.** OAuth tokens and S3 access keys for connectors are additionally encrypted inside the database, with a separate derived key per connection owner.
+
+### Organization isolation
+
+- **Between organizations.** Each organization's data is isolated from every other organization. An API key can only access the organization it belongs to.
+- **Within an organization.** Memories belong to an actor, team, role, or the whole organization. These are search filters, not permissions: any key in the organization can search any of them, and a search without an `actor_id` covers every actor. See [Actors and Sessions](/docs/actors-and-sessions) and [Onboarding Hierarchy](/docs/onboarding).
+- **Business keys.** A search made with a [Business Key](/docs/business-keys) must include an `actor_id`. Without one, Memsy refuses the request, so a search can't span all of your users at once.
+
+### Access control
+
+- Only organization admins can create or revoke API keys and set up shared connectors (Slack, Notion, GitHub, S3).
+- Members can view their own keys but can't change or revoke them.
+- Personal connectors (Google Drive, OneDrive) can only be changed by the person who connected them. Other members can't see them; org admins can see them for auditing but can't change them.
+
+### API keys
+
+- Memsy stores only a SHA-256 hash of each key. The full key is shown once, when it is created.
+- Keys carry scopes: `read`, `write`, and `admin`. Business (app) keys can't hold `admin`.
+- A key can have an expiry date. A revoked key stops working within a few minutes at most.
+- Your key is stored in plain text in `~/.memsy/config.json` (or `.memsy/config.json` in your project), created with `chmod 600`. The MCP server warns if the file is world-readable.
+
+### Secret redaction
+
+Memsy removes common credentials from **files** before they become memories. Matches are replaced with `[REDACTED:<kind>]`. Patterns cover:
+
+- API keys from OpenAI, AWS, GitHub, GitLab, Slack, Stripe, and Google
+- JSON Web Tokens and PEM private keys
+- Database connection strings that contain a password
+- `PASSWORD=`, `API_KEY=`, `TOKEN=` style assignments, and phrases like "the password is …"
+
+Redaction runs on:
+
+- Files ingested through the API or [Studio](/docs/studio): documents, spreadsheets, presentations, images, and video
+- Files synced by connectors: Google Drive, OneDrive, S3, GitHub, and Notion attachments
+
+For images, Memsy also drops common personal details it recognizes, such as ID document fields (date of birth, passport or licence numbers), card numbers, account balances, email addresses, and phone numbers. This is pattern-based, so it may not catch every personal detail.
+
+Redaction does **not** run yet on:
+
+- Text events (chat messages, agent turns, `memsy_ingest` content)
+- Slack messages and Notion page bodies
+
+### Abuse protection
+
+Request bodies and fields have size limits, and plan usage is enforced per organization. See [Usage and Rate Limits](/docs/usage-and-rate-limits).
+
+## What leaves your machine
+
+The SDKs, the MCP server, and the plugins only send what you or your agent pass to Memsy, plus conversation turns when turn sync or the Hermes provider is on. Nothing is indexed from your filesystem or repository in the background.
+
+| Surface | What is sent | Default |
+|---|---|---|
+| **SDKs / REST API** | The events you pass to `ingest`. | You decide what to send. |
+| **MCP server** | Content your agent passes to the `memsy_ingest` tool. | Your agent decides: when you ask it to remember something, or on its own if proactive mode is on (`MEMSY_PROACTIVE=on` in the Claude Code or Codex plugin). **Off** by default. |
+| **Claude Code plugin: turn sync** | The text of the latest user message and assistant reply. Tool calls, tool output, file contents, and diffs are **not** sent. Anything quoted in the reply text is included. | **Off.** Enable with `MEMSY_TURN_SYNC=on`. |
+| **Claude Code plugin: checkpoint / index** | A summary you review and confirm before anything is stored. | Runs only when you invoke the command. |
+| **Codex plugin: turn sync** | Your prompt and Codex's final reply for each turn. Tool output is not sent. | **Off.** Enable with `MEMSY_TURN_SYNC=on`, then trust the hooks in `/hooks` (again after each plugin update). |
+| **Hermes provider** | Every user message and assistant reply, a snapshot of the last few messages before Hermes compacts context, Hermes's own memory writes, and each user message as a search query. | **On** whenever the provider is enabled with an API key. |
+| **OpenClaw plugin** | Content your agent passes to its `memsy_ingest` tool, and the queries it passes to `memsy_search`. Conversation turns are **not** synced automatically. | Your agent decides: when you ask it to remember something, or on its own if proactive mode is on (`proactive` config or `MEMSY_PROACTIVE=on`). **Off** by default. |
+| **Connectors** | Only the sources you connect: public Slack channels you pick; Drive files you pick; OneDrive files or folders you pick (a folder brings in everything inside it); documentation files (`.md`, `.mdx`, `.txt` and similar, not code) from GitHub repos you pick; Notion pages you share on Notion's own consent screen; and every supported file in the one connected S3 bucket. | Off until an admin (or you, for personal connectors) connects one. |
+
+<Warning>
+  Memsy does not scrub secrets from conversation text. If turn sync or the Hermes provider is on, anything typed into the conversation, including a pasted API key, is sent and stored. See [Secret redaction](#secret-redaction).
+</Warning>
+
+## Data use, retention, and deletion
+
+- Memsy does not use your data to train models.
+- Events and memories are kept for as long as your organization is active. There is no automatic expiry.
+- API usage logs are kept for up to 90 days.
+- There is no self-serve deletion API for memories yet.
+- Disconnecting a connector stops future syncs and deletes its stored credentials. For GitHub, Google Drive, Notion, and Slack, Memsy also asks the provider to revoke its access. For S3 and OneDrive, revoke access yourself: rotate or delete the AWS keys you gave Memsy, or remove the app in your Microsoft account.
+
+To delete data, email [hello@memsy.io](mailto:hello@memsy.io). See the [Privacy Policy](https://memsy.io/privacy) for how deletion requests are handled.
+
+## Good practices when building your application
+
+If you build a product on top of Memsy, these steps keep your users' data separate and limit what gets stored.
+
+- **One actor per end user.** Use a Business Key from your backend and send each user's own ID as the `actor_id`. Never reuse an ID across people.
+- **Keep secrets out of conversations.** Don't send passwords or keys through chat, and leave turn sync off in sessions where they come up.
+- **Connect only what you need.** Pick specific channels, files, and repositories instead of whole workspaces.
+- **Use short-lived keys.** Set an expiry on keys, use the narrowest scope that works (`read` for search-only services), and revoke a key as soon as a person or system no longer needs it.
+- **Keep keys server-side.** Call Memsy from your backend, not from browser or mobile code, so your key is never shipped to users.
+
+## Contact
+
+For security questions, questionnaires, or to report a vulnerability, email [hello@memsy.io](mailto:hello@memsy.io).
