@@ -30,7 +30,7 @@ This page describes how Memsy handles your data today: the security controls in 
 - Memsy stores only a SHA-256 hash of each key. The full key is shown once, when it is created.
 - Keys carry scopes: `read`, `write`, and `admin`. Business (app) keys can't hold `admin`.
 - A key can have an expiry date. A revoked key stops working immediately.
-- The MCP server stores your key in a local config file in plain text. It warns you if the file isn't `chmod 600`.
+- Your key is stored in plain text in `~/.memsy/config.json` (or `.memsy/config.json` in your project), created with `chmod 600`. The MCP server warns if the file is world-readable.
 
 ### Secret redaction
 
@@ -43,7 +43,7 @@ Memsy removes common credentials from **files** before they become memories. Mat
 
 Redaction runs on:
 
-- PDF, Word, PowerPoint, Excel, and video files ingested through the API or [Studio](/docs/studio)
+- Files ingested through the API or [Studio](/docs/studio): documents, spreadsheets, presentations, images, and video
 - Files synced by connectors: Google Drive, OneDrive, S3, GitHub, and Notion attachments
 
 For images, Memsy also drops common personal details it recognizes, such as ID document fields (date of birth, passport or licence numbers), card numbers, account balances, email addresses, and phone numbers. This is pattern-based, so it may not catch every personal detail.
