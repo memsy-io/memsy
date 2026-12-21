@@ -5,7 +5,7 @@ description: Answers to questions we hear most often.
 
 <AccordionGroup>
   <Accordion title="Is my data sent to a third party?">
-    You send events to Memsy over HTTPS. Memsy processes them (extraction, embedding, indexing) using managed model providers; you can view the current provider set in the dashboard. Your events and memories are isolated per organization and never shared across tenants.
+    You send events to Memsy over HTTPS. Memsy processes them (extraction, embedding, indexing, search ranking) using managed model providers. Memsy does not use your data to train models. Your events and memories are isolated per organization and never shared across tenants.
   </Accordion>
 
   <Accordion title="Do I need to run anything locally?">
@@ -13,7 +13,7 @@ description: Answers to questions we hear most often.
   </Accordion>
 
   <Accordion title="What happens if an event fails to process?">
-    It shows up in `status().failed_ids` (Python) / `status().failedIds` (Node). Typical causes: LLM extraction errors after retries, content filtering, or quarantined resources. Re-ingest if appropriate — the SDKs de-duplicate by content hash in a short rolling window.
+    It shows up in `status().failed_ids` (Python) / `status().failedIds` (Node). The typical cause is an LLM extraction error that persisted after retries. Re-ingest if appropriate. Memsy ignores the same content from the same actor and session if it's sent again within about a minute, so wait briefly before re-sending it.
   </Accordion>
 
   <Accordion title="My product has its own users. Which API key should my backend use?">
@@ -21,13 +21,15 @@ description: Answers to questions we hear most often.
   </Accordion>
 
   <Accordion title="How do I rotate API keys?">
-    Open **Settings → API Keys** in the dashboard. Rotate a key (new value, old still works until deleted) or revoke it (old stops working immediately). See [Sign Up](/docs/signup). Business keys rotate differently: see [Rotate, revoke, delete](/docs/business-keys#rotate-revoke-delete).
+    Open **Settings → API Keys** in the dashboard.
+
+    **User keys** can't be rotated in place. Create a new key, switch your clients to it, then revoke the old one. A revoked key stops working immediately.
+
+    **Business keys** have a **Rotate** action that issues a new key and lets you choose when the old one stops (immediately, after 1 hour, or after 24 hours). See [Rotate, revoke, delete](/docs/business-keys#rotate-revoke-delete).
   </Accordion>
 
   <Accordion title="How do I delete data?">
-    Use **Dashboard → Data** for actor-level deletion and export. It gives you a confirmation receipt and logs the deletion, which is what you want for GDPR / DSAR requests.
-
-    There is no SDK method for server-side deletion today — a programmatic actor-scoped delete is being designed and will land in a future release. Until then, use the dashboard for any deletion need.
+    There's no self-serve deletion in the dashboard or the SDKs yet. To delete an actor's data or your whole organization's data, or to request an export, email [hello@memsy.io](mailto:hello@memsy.io). The [Privacy Policy](https://memsy.io/privacy) explains how requests are handled, including GDPR / DSAR requests.
   </Accordion>
 
   <Accordion title="Are the SDKs thread/concurrency safe?">
@@ -37,7 +39,7 @@ description: Answers to questions we hear most often.
   </Accordion>
 
   <Accordion title="Can I use the SDKs with a self-hosted Memsy deployment?">
-    Yes — both SDKs talk to any endpoint that implements the Memsy API. Point `base_url` (Python) / `baseUrl` (Node) at your deployment and provide a valid API key.
+    Not today. Memsy is offered as a hosted service, and there's no self-hosted version. The SDKs' `base_url` (Python) / `baseUrl` (Node) option lets you point them at a different endpoint, such as a proxy in front of the Memsy API.
   </Accordion>
 
   <Accordion title="Which language versions are supported?">
@@ -55,6 +57,6 @@ description: Answers to questions we hear most often.
   </Accordion>
 
   <Accordion title="Who do I contact for help?">
-    Bugs or feature requests — file an issue on GitHub. Account, billing, or urgent production questions — email support via the dashboard.
+    Bugs or feature requests — file an issue on GitHub. Account, billing, or urgent production questions — email [hello@memsy.io](mailto:hello@memsy.io).
   </Accordion>
 </AccordionGroup>
