@@ -1,0 +1,84 @@
+---
+title: Security and Data Handling
+description: What Memsy stores, where it goes, how it is protected, and what isn't built yet.
+---
+
+This page describes how Memsy handles your data today. It covers what leaves your machine, where it is stored, who processes it, and the limits you should know about before you send sensitive content.
+
+## What leaves your machine
+
+The SDKs, the MCP server, and the plugins only send what you or your agent explicitly pass to Memsy. Nothing is indexed from your filesystem or repository in the background.
+
+| Surface | What is sent | Default |
+|---|---|---|
+| **SDKs / REST API** | The events you pass to `ingest`. | You decide what to send. |
+| **MCP server** | Content your agent passes to the `memsy_ingest` tool. | Your agent decides, when you ask it to remember something. |
+| **Claude Code plugin: turn sync** | The text of the latest user message and assistant reply. Tool calls, tool output, file contents, and diffs are **not** sent. Each message is capped at 32,000 characters. | **Off.** Enable with `MEMSY_TURN_SYNC=on`. |
+| **Claude Code plugin: checkpoint / index** | A summary you review and confirm before anything is stored. | Runs only when you invoke the command. |
+| **Codex plugin: turn sync** | Your prompt and Codex's final reply for each turn. Tool output is not sent. | **Off.** Enable with `MEMSY_TURN_SYNC=on`, then trust the hooks in `/hooks`. |
+| **Hermes provider** | Every user message and assistant reply, a short summary of recent turns before Hermes compacts context, and Hermes's own memory writes. | **On** whenever the provider is enabled with an API key. |
+| **Connectors** | Only the sources you select: public Slack channels you pick, Drive and OneDrive files you pick, selected GitHub repos, Notion pages, S3 buckets. | Off until an admin (or you, for personal connectors) connects one. |
+
+<Warning>
+  Memsy does not scrub secrets from conversation text. If turn sync or the Hermes provider is on, anything typed into the conversation, including a pasted API key, is sent and stored. See [Secret redaction](#secret-redaction).
+</Warning>
+
+## Encryption
+
+- **In transit.** All connections to the Memsy API use HTTPS with TLS 1.2 or higher.
+- **At rest.** The Postgres database and the object storage that holds memory vectors, backups, and uploaded files are encrypted with AWS KMS keys that Memsy manages and rotates. Object storage refuses unencrypted writes.
+- **Connector credentials.** OAuth tokens and S3 access keys for connectors are additionally encrypted inside the database, with a separate derived key per connection owner.
+
+Memory and event text is not encrypted at the application level, and customer-managed keys (BYOK) are not available.
+
+## Organization isolation
+
+Each organization's data is isolated from every other organization. An API key can only access the organization it belongs to.
+
+Inside an organization, memories are keyed by `actor_id`. Users who share an `actor_id` share memories, so give each person their own. See [Actors and Sessions](/docs/actors-and-sessions).
+
+## API keys
+
+- Memsy stores only a SHA-256 hash of each key. The full key is shown once, when it is created.
+- Keys carry scopes: `read`, `write`, and `admin`. Business (app) keys can't hold `admin`.
+- A key can have an expiry date. A revoked key stops working immediately.
+- The MCP server stores your key in a local config file in plain text. It warns you if the file isn't `chmod 600`.
+
+## Secret redaction
+
+Memsy removes common credentials from **files** before they become memories. Matches are replaced with `[REDACTED:<kind>]`. Patterns cover:
+
+- API keys from OpenAI, AWS, GitHub, GitLab, Slack, Stripe, and Google
+- JSON Web Tokens and PEM private keys
+- Database connection strings that contain a password
+- `PASSWORD=`, `API_KEY=`, `TOKEN=` style assignments, and phrases like "the password is …"
+
+Redaction runs on:
+
+- PDF, Word, PowerPoint, Excel, and video files ingested through the API or [Studio](/docs/studio)
+- Files synced by connectors: Google Drive, OneDrive, S3, GitHub, and Notion attachments
+
+For images, Memsy also drops extracted details about personal identity, financial information, and contact details.
+
+Redaction does **not** run yet on:
+
+- Text events (chat messages, agent turns, `memsy_ingest` content)
+- Slack messages and Notion page bodies
+
+## Retention and deletion
+
+- Memsy does not use your data to train models.
+- Events and memories are kept for as long as your organization is active. There is no automatic expiry.
+- API usage logs are kept for up to 90 days.
+- There is no self-serve deletion API for memories yet.
+- Disconnecting a connector stops future syncs.
+
+To delete data, email [hello@memsy.io](mailto:hello@memsy.io). See the [Privacy Policy](https://memsy.io/privacy) for how deletion requests are handled.
+
+## Abuse protection
+
+Request bodies and fields have size limits, and plan usage is enforced per organization. Per-IP rate limiting runs at the network edge. See [Usage and Rate Limits](/docs/usage-and-rate-limits).
+
+## Contact
+
+For security questions, questionnaires, or to report a vulnerability, email [hello@memsy.io](mailto:hello@memsy.io).
