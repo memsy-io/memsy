@@ -16,7 +16,7 @@ This page describes how Memsy handles your data today: the security controls in 
 ### Organization isolation
 
 - **Between organizations.** Each organization's data is isolated from every other organization. An API key can only access the organization it belongs to.
-- **Within an organization.** Memories are keyed by `actor_id`. Users who share an `actor_id` share memories, so give each person their own. See [Actors and Sessions](/docs/actors-and-sessions).
+- **Within an organization.** Memories belong to an actor, team, role, or the whole organization. These are search filters, not permissions: any key in the organization can search any of them, and a search without an `actor_id` covers every actor. See [Actors and Sessions](/docs/actors-and-sessions) and [Onboarding Hierarchy](/docs/onboarding).
 - **Business keys.** A search made with a [Business Key](/docs/business-keys) must include an `actor_id`. Without one, Memsy refuses the request, so a search can't span all of your users at once.
 
 ### Access control
@@ -70,7 +70,7 @@ The SDKs, the MCP server, and the plugins only send what you or your agent pass 
 | **Codex plugin: turn sync** | Your prompt and Codex's final reply for each turn. Tool output is not sent. | **Off.** Enable with `MEMSY_TURN_SYNC=on`, then trust the hooks in `/hooks` (again after each plugin update). |
 | **Hermes provider** | Every user message and assistant reply, a snapshot of the last few messages before Hermes compacts context, Hermes's own memory writes, and each user message as a search query. | **On** whenever the provider is enabled with an API key. |
 | **OpenClaw plugin** | Content your agent passes to its `memsy_ingest` tool, and the queries it passes to `memsy_search`. Conversation turns are **not** synced automatically. | Your agent decides: when you ask it to remember something, or on its own if proactive mode is on (`proactive` config or `MEMSY_PROACTIVE=on`). **Off** by default. |
-| **Connectors** | Only the sources you connect: public Slack channels you pick; Drive and OneDrive files or folders you pick; documentation files (`.md`, `.mdx`, `.txt` and similar, not code) from GitHub repos you pick; Notion pages you share on Notion's own consent screen; and every supported file in the one connected S3 bucket. | Off until an admin (or you, for personal connectors) connects one. |
+| **Connectors** | Only the sources you connect: public Slack channels you pick; Drive files you pick; OneDrive files or folders you pick (a folder brings in everything inside it); documentation files (`.md`, `.mdx`, `.txt` and similar, not code) from GitHub repos you pick; Notion pages you share on Notion's own consent screen; and every supported file in the one connected S3 bucket. | Off until an admin (or you, for personal connectors) connects one. |
 
 <Warning>
   Memsy does not scrub secrets from conversation text. If turn sync or the Hermes provider is on, anything typed into the conversation, including a pasted API key, is sent and stored. See [Secret redaction](#secret-redaction).
