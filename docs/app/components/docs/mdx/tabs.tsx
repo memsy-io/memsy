@@ -115,7 +115,7 @@ export function Tabs({ children, defaultValue, groupId: explicitGroupId }: TabsP
     <TabsContext.Provider value={{ activeTab: currentActiveTab, setActiveTab: selectTab, tabsId }}>
       <div className="my-6">
         {/* Tab list */}
-        <div role="tablist" aria-label="Tabs" className="flex overflow-x-auto border-b border-border">
+        <div role="tablist" aria-label="Tabs" className="flex overflow-x-auto overflow-y-hidden border-b border-border">
           {tabs.map((tab, index) => {
             const isActive = currentActiveTab === tab.title
             const tabId = `${tabsId}-tab-${index}`
@@ -144,7 +144,7 @@ export function Tabs({ children, defaultValue, groupId: explicitGroupId }: TabsP
                   }
                 }}
                 className={cn(
-                  'px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors',
+                  'shrink-0 px-4 py-2 text-sm font-medium border-b-2 transition-colors',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2',
                   isActive
                     ? 'border-[var(--accent)] text-[var(--accent)]'
