@@ -377,7 +377,8 @@ pre code span {
 }
 
 .start-light {
-  stroke-dasharray: 0 0.09 0.13 3;
+  stroke-dasharray: 0.13 3;
+  stroke-dashoffset: 0.15;
   opacity: 0;
   transition: opacity 300ms ease;
 }
@@ -478,7 +479,7 @@ pre code span {
 
 @keyframes travel {
   to {
-    stroke-dashoffset: -1.3;
+    stroke-dashoffset: -1.15;
   }
 }
 

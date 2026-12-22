@@ -24,7 +24,7 @@ function Threads({ paths, viewBox }: { paths: string[]; viewBox: string }) {
           key={d}
           d={d}
           pathLength={1}
-          strokeWidth="2.5"
+          strokeWidth="2"
           className="start-light stroke-foreground"
           style={{ animationDelay: `${(i * 0.37) % 1.4}s` }}
         />
