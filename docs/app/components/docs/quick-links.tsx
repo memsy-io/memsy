@@ -17,7 +17,7 @@ const STYLE = {
     muted: 'text-muted-foreground hover:text-foreground',
     iconWrap: 'flex items-center justify-center w-7 h-7 rounded-md',
     accentIconBg: 'bg-[var(--accent-muted)]',
-    mutedIconBg: 'bg-gray-100 dark:bg-gray-800',
+    mutedIconBg: 'bg-muted',
   },
   mobile: {
     item: 'flex items-center gap-3 py-2 px-2 text-sm rounded-md transition-colors min-h-[44px]',

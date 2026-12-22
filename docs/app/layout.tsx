@@ -1,19 +1,19 @@
 import type { Metadata } from 'next'
-import { Inter, DM_Mono } from 'next/font/google'
+import { Geist_Mono, Hanken_Grotesk } from 'next/font/google'
 import { ThemeProvider } from './providers/theme-provider'
 import { siteConfig } from '@/lib/theme-config'
 import './globals.css'
 
-const inter = Inter({
+// The typefaces of memsy.io.
+const hanken = Hanken_Grotesk({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-hanken',
   display: 'swap',
 })
 
-const dmMono = DM_Mono({
+const geistMono = Geist_Mono({
   subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-dm-mono',
+  variable: '--font-geist-mono',
   display: 'swap',
 })
 
@@ -23,10 +23,6 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
-  icons: {
-    icon: '/logo_dark.jpeg',
-    apple: '/logo_dark.jpeg',
-  },
 }
 
 export default function RootLayout({
@@ -35,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${dmMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${hanken.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body>
         <ThemeProvider
           attribute="class"

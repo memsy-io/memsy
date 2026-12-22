@@ -22,14 +22,11 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Brand palette — available as Tailwind utilities e.g. text-brand-pink */
-  --color-brand-pink: #ff3d7f;
-  --color-brand-blue: #2f5bff;
-  --color-brand-green: #94f923;
-  --color-brand-orange: #ff7a00;
+  /* Running text: calmer than headings, clearer than labels. */
+  --color-body: var(--body);
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-dm-mono), 'DM Mono', ui-monospace, monospace;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --radius: 0.5rem;
   --radius-sm: calc(var(--radius) - 4px);
@@ -46,18 +43,20 @@
   --card-foreground: #0a0a0b;
   --popover: #ffffff;
   --popover-foreground: #0a0a0b;
-  --primary: #e0155d;
+  --primary: #d0114f;
   --primary-foreground: #ffffff;
   --secondary: #f3f3f4;
   --secondary-foreground: #3a3a3d;
   --muted: #f3f3f4;
-  --muted-foreground: #6b6b70;
+  --muted-foreground: #5f5f66;
+  --body: #3a3a40;
   --destructive: #ef4444;
   --border: rgba(0, 0, 0, 0.08);
   --input: rgba(0, 0, 0, 0.06);
   --ring: rgba(255, 61, 127, 0.35);
 
-  --accent: #ff3d7f;
+  /* Darker than the brand pink, which is too pale to read on white. */
+  --accent: #d0114f;
   --accent-foreground: #ffffff;
   --accent-muted: rgba(255, 61, 127, 0.1);
 
@@ -78,7 +77,8 @@
   --secondary: #141416;
   --secondary-foreground: #d6d6d6;
   --muted: #1c1c1f;
-  --muted-foreground: #898989;
+  --muted-foreground: #a3a3aa;
+  --body: #c9c9ce;
   --destructive: #ef4444;
   --border: rgba(255, 255, 255, 0.08);
   --input: rgba(255, 255, 255, 0.06);
@@ -114,7 +114,7 @@ pre code {
   min-width: max-content;
   background: transparent !important;
   border: none !important;
-  padding: 1rem !important;
+  padding: 0 !important;
   margin: 0 !important;
   border-radius: 0 !important;
   color: inherit !important;

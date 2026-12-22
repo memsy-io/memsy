@@ -75,7 +75,7 @@ export function getMDXComponents(): MDXComponents {
       </h4>
     ),
     p: ({ children }) => (
-      <p className="leading-7 text-muted-foreground [&:not(:first-child)]:mt-4">
+      <p className="leading-7 text-body [&:not(:first-child)]:mt-4">
         {children}
       </p>
     ),
@@ -87,25 +87,25 @@ export function getMDXComponents(): MDXComponents {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[var(--accent)] hover:underline"
+            className="text-[var(--accent)] underline decoration-[var(--accent)]/35 underline-offset-4 hover:decoration-[var(--accent)]"
           >
             {children}
           </a>
         )
       }
       return (
-        <Link href={href || ''} className="text-[var(--accent)] hover:underline">
+        <Link href={href || ''} className="text-[var(--accent)] underline decoration-[var(--accent)]/35 underline-offset-4 hover:decoration-[var(--accent)]">
           {children}
         </Link>
       )
     },
     ul: ({ children }) => (
-      <ul className="my-4 ml-6 list-disc text-muted-foreground [&>li]:mt-2">
+      <ul className="my-4 ml-6 list-disc text-body [&>li]:mt-2">
         {children}
       </ul>
     ),
     ol: ({ children }) => (
-      <ol className="my-4 ml-6 list-decimal text-muted-foreground [&>li]:mt-2">
+      <ol className="my-4 ml-6 list-decimal text-body [&>li]:mt-2">
         {children}
       </ol>
     ),
@@ -124,26 +124,26 @@ export function getMDXComponents(): MDXComponents {
       </div>
     ),
     thead: ({ children }) => (
-      <thead className="bg-gray-50 dark:bg-gray-800">{children}</thead>
+      <thead className="bg-muted/60">{children}</thead>
     ),
     tbody: ({ children }) => (
       <tbody className="divide-y divide-border">{children}</tbody>
     ),
     tr: ({ children }) => <tr>{children}</tr>,
     th: ({ children }) => (
-      <th className="px-4 py-3 text-left font-semibold text-foreground border-b border-border">
+      <th className="px-3 py-3 text-left font-semibold text-foreground border-b border-border">
         {children}
       </th>
     ),
     td: ({ children }) => (
-      <td className="px-4 py-3 text-muted-foreground">{children}</td>
+      <td className="px-3 py-3 align-top text-body">{children}</td>
     ),
     pre: Pre,
     code: ({ children, className }) => {
       // Inline code (no className from syntax highlighter)
       if (!className) {
         return (
-          <code className="px-1.5 py-0.5 mx-0.5 rounded-md bg-muted border border-border/50 text-sm font-mono text-foreground">
+          <code className="px-1.5 py-0.5 mx-0.5 rounded-md bg-muted border border-border/50 text-[0.875em] font-mono text-foreground break-words [table_&]:mx-0 [table_&]:px-1 [table_&]:text-xs">
             {children}
           </code>
         )

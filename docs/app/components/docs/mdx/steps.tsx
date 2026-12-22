@@ -41,11 +41,11 @@ export function Step({ title, children }: StepProps) {
 
         {/* Step content */}
         <div className="flex-1 pt-1.5 min-w-0">
-          <h4 className="font-semibold text-lg text-foreground mb-3 leading-tight">
+          <h3 className="font-semibold text-lg text-foreground mb-3 leading-tight">
             {title}
-          </h4>
+          </h3>
           <div className={cn(
-            'text-muted-foreground leading-relaxed',
+            'text-body leading-relaxed',
             '[&>p]:mb-4 [&>p:last-child]:mb-0',
             '[&>pre]:my-4 [&>pre]:rounded-lg [&>pre]:border [&>pre]:border-border/50',
             '[&>ul]:my-3 [&>ol]:my-3'

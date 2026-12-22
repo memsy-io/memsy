@@ -24,7 +24,7 @@ export function Pre({ children, className, 'data-language': language, ...props }
   return (
     <div className="group relative my-6">
       {/* Container with border and rounded corners */}
-      <div className="relative rounded-lg border border-border bg-muted/30 dark:bg-[#0d0d0f] overflow-hidden">
+      <div className="relative rounded-lg border border-border bg-card overflow-hidden">
         {/* Code content */}
         <pre
           ref={preRef}
@@ -39,12 +39,14 @@ export function Pre({ children, className, 'data-language': language, ...props }
 
         {/* Copy button - positioned in top right */}
         <button
+          type="button"
           onClick={handleCopy}
           className={cn(
             'absolute top-2 right-2 flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium transition-all',
             'text-muted-foreground hover:text-foreground',
             'bg-background/80 hover:bg-background border border-border/50',
-            'opacity-0 group-hover:opacity-100',
+            // Always there where nothing can hover, and when reached with the keyboard.
+            'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100',
             copied && 'opacity-100 text-green-600 dark:text-green-400'
           )}
         >

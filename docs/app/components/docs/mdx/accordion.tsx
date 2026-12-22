@@ -29,7 +29,7 @@ export function Accordion({ title, children, defaultOpen = false }: AccordionPro
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
-        className="flex w-full items-center justify-between px-4 py-4 text-left font-medium text-foreground hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-inset"
+        className="flex w-full items-center justify-between px-4 py-4 text-left font-medium text-foreground hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-inset"
       >
         <span>{title}</span>
         <svg
@@ -47,7 +47,7 @@ export function Accordion({ title, children, defaultOpen = false }: AccordionPro
         </svg>
       </button>
       {isOpen && (
-        <div className="px-4 pb-4 text-muted-foreground [&>p]:m-0">
+        <div className="px-4 pb-4 text-body [&>p]:m-0">
           {children}
         </div>
       )}

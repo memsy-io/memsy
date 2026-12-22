@@ -388,7 +388,7 @@ export function CodeWorkspace({ children, title }: CodeWorkspaceProps) {
     <div
       ref={boxRef}
       className={cn(
-        'rounded-lg border border-border overflow-hidden bg-muted/20 dark:bg-[#0d0d0f]',
+        'rounded-lg border border-border overflow-hidden bg-card',
         expanded ? 'flex flex-col h-full min-h-0' : 'my-6',
       )}
     >

@@ -47,11 +47,11 @@ interface SidebarNodesProps {
 
 function SidebarNodes({ nodes, pathname, level }: SidebarNodesProps) {
   return (
-    <div className="space-y-1">
+    <ul className="space-y-1">
       {nodes.map((node, index) => (
         <SidebarNode key={index} node={node} pathname={pathname} level={level} />
       ))}
-    </div>
+    </ul>
   )
 }
 
@@ -66,8 +66,8 @@ function SidebarNode({ node, pathname, level }: SidebarNodeProps) {
     const name = typeof node.name === 'string' ? node.name : ''
     const SectionIcon = getSectionIcon(name)
     return (
-      <div className="pt-4 first:pt-0">
-        <h5 className="flex items-center gap-2 text-sm font-semibold text-foreground mb-1.5">
+      <li className="list-none pt-4 first:pt-0">
+        <p className="flex items-center gap-2 text-sm font-semibold text-foreground mb-1.5">
           {SectionIcon ? (
             <SectionIcon
               aria-hidden="true"
@@ -75,14 +75,14 @@ function SidebarNode({ node, pathname, level }: SidebarNodeProps) {
             />
           ) : null}
           {node.name}
-        </h5>
-      </div>
+        </p>
+      </li>
     )
   }
 
   if (node.type === 'folder') {
     return (
-      <div>
+      <li className="list-none">
         <span className="block py-1 text-sm font-medium text-muted-foreground">
           {node.name}
         </span>
@@ -93,7 +93,7 @@ function SidebarNode({ node, pathname, level }: SidebarNodeProps) {
             ))}
           </ul>
         )}
-      </div>
+      </li>
     )
   }
 

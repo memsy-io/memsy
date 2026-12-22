@@ -23,7 +23,7 @@ export function DocsTOC({ toc }: DocsTOCProps) {
       { rootMargin: '-100px 0px -66%' }
     )
 
-    const headings = document.querySelectorAll('h2, h3')
+    const headings = document.querySelectorAll('h2[id], h3[id]')
     headings.forEach((heading) => observer.observe(heading))
 
     return () => {

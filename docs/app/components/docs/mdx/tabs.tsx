@@ -115,7 +115,7 @@ export function Tabs({ children, defaultValue, groupId: explicitGroupId }: TabsP
     <TabsContext.Provider value={{ activeTab: currentActiveTab, setActiveTab: selectTab, tabsId }}>
       <div className="my-6">
         {/* Tab list */}
-        <div role="tablist" aria-label="Tabs" className="flex border-b border-border">
+        <div role="tablist" aria-label="Tabs" className="flex overflow-x-auto border-b border-border">
           {tabs.map((tab, index) => {
             const isActive = currentActiveTab === tab.title
             const tabId = `${tabsId}-tab-${index}`
@@ -135,10 +135,12 @@ export function Tabs({ children, defaultValue, groupId: explicitGroupId }: TabsP
                     e.preventDefault()
                     const nextIndex = (index + 1) % tabs.length
                     selectTab(tabs[nextIndex].title)
+                    e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role=tab]')[nextIndex]?.focus()
                   } else if (e.key === 'ArrowLeft') {
                     e.preventDefault()
                     const prevIndex = (index - 1 + tabs.length) % tabs.length
                     selectTab(tabs[prevIndex].title)
+                    e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role=tab]')[prevIndex]?.focus()
                   }
                 }}
                 className={cn(

@@ -4,7 +4,7 @@ import { useDocsSearch } from 'fumadocs-core/search/client'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
-import { cn } from '@/lib/utils'
+import { cn, plainText } from '@/lib/utils'
 
 export function SearchTrigger() {
   const [open, setOpen] = useState(false)
@@ -33,15 +33,15 @@ export function SearchTrigger() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         className={cn(
-          'flex items-center gap-3 px-4 py-2.5 rounded-lg w-full max-w-md',
-          'bg-muted/50 border border-border/50',
+          'flex items-center justify-center gap-3 rounded-lg min-w-[44px] min-h-[44px] sm:w-full sm:max-w-md sm:px-4',
+          'sm:bg-muted/50 sm:border sm:border-border/50',
           'text-sm text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border',
           'transition-all'
         )}
       >
-        <SearchIcon className="w-4 h-4 shrink-0" />
-        <span className="flex-1 text-left">Search documentation...</span>
-        <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded bg-background/80 text-xs font-mono text-muted-foreground/60 border border-border/40">
+        <SearchIcon className="w-5 h-5 shrink-0 sm:w-4 sm:h-4" />
+        <span className="flex-1 text-left max-sm:sr-only">Search the docs</span>
+        <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded bg-background/80 text-xs font-mono text-muted-foreground border border-border/40">
           <span>⌘</span>K
         </kbd>
       </button>
@@ -201,10 +201,9 @@ function SearchDialog({ onClose }: SearchDialogProps) {
             ) : results.length > 0 ? (
               <ul ref={resultsRef} role="listbox" aria-label="Search results" className="py-2">
                 {results.map((result, index) => {
-                  // Build breadcrumb path
-                  const breadcrumbPath = result.breadcrumbs && result.breadcrumbs.length > 0
-                    ? `Documentation > ${result.breadcrumbs.join(' > ')}`
-                    : 'Documentation'
+                  // A page, followed by the headings and passages in it that match.
+                  const isPage = result.type === 'page'
+                  const path = result.breadcrumbs?.slice(1).join(' / ')
 
                   return (
                     <li key={result.id}>
@@ -215,21 +214,31 @@ function SearchDialog({ onClose }: SearchDialogProps) {
                         role="option"
                         aria-selected={selectedIndex === index}
                         className={cn(
-                          'w-full px-4 py-3 text-left transition-colors',
+                          'w-full px-4 text-left transition-colors',
+                          isPage ? 'pt-4 pb-2' : 'py-2',
                           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]',
                           selectedIndex === index
-                            ? 'bg-gray-100 dark:bg-gray-800'
-                            : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                            ? 'bg-muted'
+                            : 'hover:bg-muted/50'
                         )}
                       >
-                        {/* Title */}
-                        <div className="font-semibold text-foreground">
-                          <HighlightedText text={result.content} query={search} />
-                        </div>
-                        {/* Breadcrumb path */}
-                        <div className="text-sm text-muted-foreground mt-0.5">
-                          {breadcrumbPath}
-                        </div>
+                        {isPage ? (
+                          <div className="flex items-baseline justify-between gap-4">
+                            <span className="font-semibold text-foreground">
+                              <HighlightedText text={plainText(result.content)} query={search} />
+                            </span>
+                            {path && <span className="shrink-0 text-xs text-muted-foreground">{path}</span>}
+                          </div>
+                        ) : (
+                          <div
+                            className={cn(
+                              'line-clamp-2 border-l border-border pl-3 text-sm leading-relaxed',
+                              result.type === 'heading' ? 'text-foreground' : 'text-muted-foreground',
+                            )}
+                          >
+                            <HighlightedText text={plainText(result.content)} query={search} />
+                          </div>
+                        )}
                       </button>
                     </li>
                   )

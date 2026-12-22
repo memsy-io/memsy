@@ -17,7 +17,7 @@ export default function DocsLayout({
       <DocsHeader tree={tree} />
 
       {/* Section tabs (desktop) — sticky under the header */}
-      <div className="hidden lg:block sticky top-16 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="hidden lg:block sticky top-16 z-40 bg-background/95 backdrop-blur-lg supports-[backdrop-filter]:bg-background/85">
         <DocsTabs tree={tree} />
       </div>
 
@@ -53,7 +53,7 @@ export default function DocsLayout({
                 </a>
               ))}
               <span className="text-muted-foreground/50">|</span>
-              <span className="text-xs text-muted-foreground/70">For AI:</span>
+              <span className="text-xs text-muted-foreground">For AI:</span>
               <a
                 href="/llms.txt"
                 className="text-xs text-muted-foreground hover:text-foreground transition-colors font-mono"

@@ -25,10 +25,10 @@ const calloutStyles = {
     content: 'text-amber-700 dark:text-amber-300',
   },
   note: {
-    container: 'bg-gray-50 dark:bg-gray-900/50 border-gray-200 dark:border-gray-700',
-    icon: 'text-gray-600',
-    title: 'text-gray-800 dark:text-gray-200',
-    content: 'text-gray-700 dark:text-gray-300',
+    container: 'bg-muted/50 border-border',
+    icon: 'text-muted-foreground',
+    title: 'text-foreground',
+    content: 'text-body',
   },
   check: {
     container: 'bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800',

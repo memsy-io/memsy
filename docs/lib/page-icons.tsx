@@ -9,13 +9,17 @@ import {
   Clock,
   Code,
   Code2,
+  Database,
+  FlaskConical,
   Gauge,
   Globe,
   HelpCircle,
+  KeyRound,
   Lightbulb,
   type LucideIcon,
   MessageCircle,
   MessageSquare,
+  Network,
   Package,
   Plug,
   Puzzle,
@@ -23,6 +27,8 @@ import {
   RotateCw,
   Search,
   Server,
+  Share2,
+  ShieldCheck,
   Sparkles,
   Upload,
   UserPlus,
@@ -138,9 +144,14 @@ const PAGE_ICONS: Record<string, IconComponent> = {
   // Concepts
   'events-and-memories': MessageSquare,
   'actors-and-sessions': Users,
+  'shared-memory': Share2,
+  'business-keys': KeyRound,
   'async-processing': Clock,
 
   // Guides
+  studio: FlaskConical,
+  onboarding: Network,
+  'console-memories': Database,
   'ingesting-events': Upload,
   'searching-memory': Search,
   'async-client': Zap,
@@ -174,6 +185,7 @@ const PAGE_ICONS: Record<string, IconComponent> = {
   exceptions: AlertTriangle,
 
   // Reference
+  security: ShieldCheck,
   faq: HelpCircle,
 }
 
