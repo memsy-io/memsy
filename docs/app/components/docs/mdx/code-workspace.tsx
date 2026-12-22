@@ -302,7 +302,7 @@ export function CodeWorkspace({ children, title }: CodeWorkspaceProps) {
     return nodes.map((node) => {
       if (node.kind === 'folder') {
         return (
-          <li key={`${depth}-${node.name}`}>
+          <li key={`${depth}-${node.name}`} role="none">
             <div
               className="flex items-center gap-1.5 py-1 text-muted-foreground select-none"
               style={{ paddingLeft: `${depth * 0.75 + 0.5}rem` }}
@@ -310,14 +310,14 @@ export function CodeWorkspace({ children, title }: CodeWorkspaceProps) {
               <FolderIcon className="w-3.5 h-3.5 shrink-0 opacity-70" />
               <span className="truncate">{node.name}</span>
             </div>
-            <ul>{renderNodes(node.children, depth + 1)}</ul>
+            <ul role="none">{renderNodes(node.children, depth + 1)}</ul>
           </li>
         )
       }
 
       const isActive = node.index === current
       return (
-        <li key={node.path}>
+        <li key={node.path} role="none">
           <button
             role="tab"
             id={`${workspaceId}-tab-${node.index}`}
@@ -411,7 +411,7 @@ export function CodeWorkspace({ children, title }: CodeWorkspaceProps) {
               {title}
             </div>
           )}
-          <ul className="py-2 px-1.5">{renderNodes(tree, 0)}</ul>
+          <ul role="none" className="py-2 px-1.5">{renderNodes(tree, 0)}</ul>
         </div>
 
         <div className={cn('min-w-0 flex-1 flex flex-col', expanded && 'min-h-0')}>
