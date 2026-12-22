@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { SearchTrigger } from './search-dialog'
 import { ThemeToggle } from './theme-toggle'
 import { MobileSidebar } from './mobile-sidebar'
+import { DocsTabs } from './docs-tabs'
 import { siteConfig } from '@/lib/theme-config'
 import type { Root } from 'fumadocs-core/page-tree'
 
@@ -21,11 +22,11 @@ export function DocsHeader({ tree }: DocsHeaderProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <header className="site-header sticky top-0 z-50 w-full border-b border-border bg-background/90 backdrop-blur-lg">
+        <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between gap-4">
             {/* Left: Hamburger + Logo */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 lg:gap-7">
               {/* Mobile menu button */}
               <button
                 onClick={openMobileMenu}
@@ -38,35 +39,23 @@ export function DocsHeader({ tree }: DocsHeaderProps) {
                 </svg>
               </button>
 
-              {/* Logo — separate images per theme; the JPEGs have backgrounds baked in */}
-              <Link href="/" className="flex items-center gap-2">
+              <Link href="/" className="flex shrink-0 items-center gap-2.5 min-h-[44px]">
                 <Image
-                  src={siteConfig.logo.srcLight}
+                  src={siteConfig.logo.src}
                   alt={siteConfig.logo.alt}
                   width={siteConfig.logo.width}
                   height={siteConfig.logo.height}
-                  className="rounded-md dark:hidden"
+                  className="shrink-0"
                   priority
                 />
-                <Image
-                  src={siteConfig.logo.srcDark}
-                  alt={siteConfig.logo.alt}
-                  width={siteConfig.logo.width}
-                  height={siteConfig.logo.height}
-                  className="rounded-md hidden dark:block"
-                  priority
-                />
-                <span className="font-semibold text-lg hidden sm:inline">{siteConfig.name}</span>
+                <span className="font-medium text-lg hidden sm:inline">Docs</span>
               </Link>
+
+              <DocsTabs tree={tree} />
             </div>
 
-            {/* Center: Search */}
-            <div className="flex-1 flex justify-center px-2 sm:px-4">
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-1">
               <SearchTrigger />
-            </div>
-
-            {/* Right: Links */}
-            <div className="flex items-center gap-1 sm:gap-2">
               {siteConfig.links.github && (
                 <a
                   href={siteConfig.links.github}
@@ -81,6 +70,12 @@ export function DocsHeader({ tree }: DocsHeaderProps) {
                 </a>
               )}
               <ThemeToggle />
+              <a
+                href={siteConfig.links.console}
+                className="ml-2 hidden items-center rounded-full bg-foreground px-4 py-2 text-sm font-medium whitespace-nowrap text-background transition-opacity hover:opacity-85 md:inline-flex"
+              >
+                Get an API key
+              </a>
             </div>
           </div>
         </div>

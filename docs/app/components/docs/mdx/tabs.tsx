@@ -113,9 +113,13 @@ export function Tabs({ children, defaultValue, groupId: explicitGroupId }: TabsP
 
   return (
     <TabsContext.Provider value={{ activeTab: currentActiveTab, setActiveTab: selectTab, tabsId }}>
-      <div className="my-6">
+      <div className="tabs my-6">
         {/* Tab list */}
-        <div role="tablist" aria-label="Tabs" className="flex border-b border-border">
+        <div
+          role="tablist"
+          aria-label="Tabs"
+          className="slider slider-line flex overflow-x-auto overflow-y-hidden rounded-t-xl border border-border bg-code px-1.5 [scrollbar-width:none]"
+        >
           {tabs.map((tab, index) => {
             const isActive = currentActiveTab === tab.title
             const tabId = `${tabsId}-tab-${index}`
@@ -135,18 +139,18 @@ export function Tabs({ children, defaultValue, groupId: explicitGroupId }: TabsP
                     e.preventDefault()
                     const nextIndex = (index + 1) % tabs.length
                     selectTab(tabs[nextIndex].title)
+                    e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role=tab]')[nextIndex]?.focus()
                   } else if (e.key === 'ArrowLeft') {
                     e.preventDefault()
                     const prevIndex = (index - 1 + tabs.length) % tabs.length
                     selectTab(tabs[prevIndex].title)
+                    e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role=tab]')[prevIndex]?.focus()
                   }
                 }}
                 className={cn(
-                  'px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2',
-                  isActive
-                    ? 'border-[var(--accent)] text-[var(--accent)]'
-                    : 'border-transparent text-muted-foreground hover:text-foreground',
+                  'shrink-0 cursor-pointer px-3 py-2.5 text-sm transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]',
+                  isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {tab.title}
@@ -169,7 +173,7 @@ export function Tabs({ children, defaultValue, groupId: explicitGroupId }: TabsP
               aria-labelledby={tabId}
               hidden={!isActive}
               tabIndex={0}
-              className={cn('pt-4 [&>pre]:mt-0', !isActive && 'hidden')}
+              className={cn('tab-panel', !isActive && 'hidden')}
             >
               {tab.content}
             </div>

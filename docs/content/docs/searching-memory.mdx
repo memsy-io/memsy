@@ -47,6 +47,8 @@ description: Natural-language queries, thresholds, scoping, and score interpreta
         session_id=None,                    # optional — only this conversation
         exclude_session_id=None,            # optional — every conversation but this one
         limit=10,                           # max results (default 10)
+        role_ids=None,                      # optional: also what these roles have learned
+        team_ids=None,                      # optional: also what these teams have learned
         threshold=0.0,                      # minimum similarity (default 0.0)
         include_source_events=False,        # attach source events to results
     )
@@ -58,6 +60,8 @@ description: Natural-language queries, thresholds, scoping, and score interpreta
       actorId,                  // optional — filter to one actor
       sessionId,                // optional — only this conversation
       excludeSessionId,         // optional — every conversation but this one
+      roleIds,                  // optional: also what these roles have learned
+      teamIds,                  // optional: also what these teams have learned
       limit: 10,                // max results (default 10)
       threshold: 0.0,           // minimum similarity (default 0.0)
       includeSourceEvents: false,
@@ -70,6 +74,8 @@ description: Natural-language queries, thresholds, scoping, and score interpreta
       "query": "natural language",
       "actor_id": "user_42",
       "session_id": "conv_7",
+      "role_ids": ["role_support"],
+      "team_ids": ["team_cx"],
       "limit": 10,
       "threshold": 0.0,
       "include_source_events": false
@@ -85,6 +91,18 @@ Plain English. You don't need to phrase it like a keyword search — "things the
 ### `actor_id` / `actorId`
 
 Pass it to scope the search to one user/agent. Omit it to search across every actor in the organization. In most user-facing flows you want to pass the current actor.
+
+### `role_ids`, `team_ids` / `roleIds`, `teamIds`
+
+The roles and teams of the person you are searching for. Send them to include what those roles and teams have learned:
+
+| You send | You get |
+|---|---|
+| `actor_id` | The actor's own memories, and what the whole org knows |
+| `actor_id` + `role_ids` | Also what those roles have learned |
+| `actor_id` + `team_ids` | Also what those teams have learned |
+
+Leaving them out raises no error. The results just miss the shared memories of a specific role or team, so send them whenever you know them. [Shared Memory](/docs/shared-memory) explains how a fact gets there.
 
 ### `session_id` / `sessionId`
 

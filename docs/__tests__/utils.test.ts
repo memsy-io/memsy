@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { cn } from '../lib/utils'
+import { cn, plainText } from '../lib/utils'
 
 describe('cn utility', () => {
   it('should merge class names', () => {
@@ -21,5 +21,17 @@ describe('cn utility', () => {
 
   it('should handle undefined and null', () => {
     expect(cn('foo', undefined, null, 'bar')).toBe('foo bar')
+  })
+})
+
+describe('plainText', () => {
+  it('removes emphasis, code marks and link targets', () => {
+    expect(plainText('**One** `session_id`, see [Search](/docs/search#x)')).toBe('One session_id, see Search')
+  })
+
+  it('turns a table into its words', () => {
+    expect(plainText('| You send | You get |\n| --- | --- |\n| `actor_id` | Their memories |')).toBe(
+      'You send You get actor_id Their memories',
+    )
   })
 })

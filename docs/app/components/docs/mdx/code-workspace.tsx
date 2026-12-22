@@ -302,7 +302,7 @@ export function CodeWorkspace({ children, title }: CodeWorkspaceProps) {
     return nodes.map((node) => {
       if (node.kind === 'folder') {
         return (
-          <li key={`${depth}-${node.name}`}>
+          <li key={`${depth}-${node.name}`} role="none">
             <div
               className="flex items-center gap-1.5 py-1 text-muted-foreground select-none"
               style={{ paddingLeft: `${depth * 0.75 + 0.5}rem` }}
@@ -310,14 +310,14 @@ export function CodeWorkspace({ children, title }: CodeWorkspaceProps) {
               <FolderIcon className="w-3.5 h-3.5 shrink-0 opacity-70" />
               <span className="truncate">{node.name}</span>
             </div>
-            <ul>{renderNodes(node.children, depth + 1)}</ul>
+            <ul role="none">{renderNodes(node.children, depth + 1)}</ul>
           </li>
         )
       }
 
       const isActive = node.index === current
       return (
-        <li key={node.path}>
+        <li key={node.path} role="none">
           <button
             role="tab"
             id={`${workspaceId}-tab-${node.index}`}
@@ -388,7 +388,7 @@ export function CodeWorkspace({ children, title }: CodeWorkspaceProps) {
     <div
       ref={boxRef}
       className={cn(
-        'rounded-lg border border-border overflow-hidden bg-muted/20 dark:bg-[#0d0d0f]',
+        'rounded-xl border border-border overflow-hidden bg-code',
         expanded ? 'flex flex-col h-full min-h-0' : 'my-6',
       )}
     >
@@ -411,7 +411,7 @@ export function CodeWorkspace({ children, title }: CodeWorkspaceProps) {
               {title}
             </div>
           )}
-          <ul className="py-2 px-1.5">{renderNodes(tree, 0)}</ul>
+          <ul role="none" className="py-2 px-1.5">{renderNodes(tree, 0)}</ul>
         </div>
 
         <div className={cn('min-w-0 flex-1 flex flex-col', expanded && 'min-h-0')}>
@@ -514,10 +514,10 @@ export function CodeWorkspace({ children, title }: CodeWorkspaceProps) {
                 hidden={i !== current}
                 tabIndex={0}
                 className={cn(
-                  'min-w-0 [&>div]:my-0 [&>div>div]:border-0 [&>div>div]:rounded-none [&>div>div]:bg-transparent',
+                  'min-w-0 [&>.code-frame]:my-0 [&>.code-frame]:rounded-none [&>.code-frame]:border-0 [&>.code-frame]:bg-transparent',
                   // Pre ships its own hover copy button; the header bar has one
                   // that is always visible, so two would just compete.
-                  '[&>div>div>button]:hidden',
+                  '[&>.code-frame>button]:hidden',
                   i !== current && 'hidden',
                 )}
               >

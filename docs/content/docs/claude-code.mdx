@@ -10,40 +10,36 @@ Plugin is **strictly additive** on top of the MCP — uninstalling the plugin le
 ## Install
 
 <Steps>
-<Step>
-**Get an API key** at [app.memsy.io](https://app.memsy.io).
-</Step>
+  <Step title="Get an API key">
+    Create one at [app.memsy.io](https://app.memsy.io).
+  </Step>
 
-<Step>
-**Set it in your shell** (e.g. `~/.zshrc` / `~/.bashrc`):
+  <Step title="Set it in your shell">
+    For example in `~/.zshrc` or `~/.bashrc`:
 
-```sh
-export MEMSY_API_KEY=msy_...
-```
-</Step>
+    ```sh
+    export MEMSY_API_KEY=msy_...
+    ```
+  </Step>
 
-<Step>
-**Add the Memsy marketplace + install the plugin:**
+  <Step title="Add the marketplace and install the plugin">
+    ```sh
+    claude plugin marketplace add memsy-io/memsy
+    claude plugin install memsy@memsy
+    ```
+  </Step>
 
-```sh
-claude plugin marketplace add memsy-io/memsy
-claude plugin install memsy@memsy
-```
-</Step>
+  <Step title="Restart Claude Code">
+    It then loads the plugin's MCP server.
+  </Step>
 
-<Step>
-**Restart Claude Code** so it loads the plugin's MCP server.
-</Step>
+  <Step title="Check that it works">
+    ```
+    /memsy doctor
+    ```
 
-<Step>
-**Verify:**
-
-```
-/memsy doctor
-```
-
-(or the namespaced form `/memsy:memsy-doctor`). You should see "Status: ok" with your active profile and `actor_id`.
-</Step>
+    The namespaced form is `/memsy:memsy-doctor`. You should see "Status: ok" with your active profile and `actor_id`.
+  </Step>
 </Steps>
 
 ## Updating

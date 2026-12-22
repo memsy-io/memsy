@@ -5,7 +5,16 @@ description: Answers to questions we hear most often.
 
 <AccordionGroup>
   <Accordion title="Is my data sent to a third party?">
-    You send events to Memsy over HTTPS. Memsy processes them (extraction, embedding, indexing) using managed model providers; you can view the current provider set in the dashboard. Your events and memories are isolated per organization and never shared across tenants.
+    You send events to Memsy over HTTPS. Memsy processes them (extraction, embedding, indexing) using managed model providers; see [Security and Data Handling](/docs/security) for what is sent and how it is protected. Your events and memories are isolated per organization and never shared across tenants.
+  </Accordion>
+
+  <Accordion title="Why does my search return nothing?">
+    Most often one of these:
+
+    - **The memory isn't ready yet.** Processing usually takes a few seconds. [Wait for it](/docs/async-processing) in scripts and tests.
+    - **A different `actor_id`.** A search with an `actor_id` returns that actor's own memories, not anyone else's.
+    - **Shared memory without the ids.** Send `role_ids` and `team_ids` to get what a role or team has learned. See [Shared Memory](/docs/shared-memory).
+    - **A high `threshold`.** Start at `0.0`. See [threshold](/docs/searching-memory#threshold).
   </Accordion>
 
   <Accordion title="Do I need to run anything locally?">
@@ -21,13 +30,11 @@ description: Answers to questions we hear most often.
   </Accordion>
 
   <Accordion title="How do I rotate API keys?">
-    Open **Settings → API Keys** in the dashboard. Rotate a key (new value, old still works until deleted) or revoke it (old stops working immediately). See [Sign Up](/docs/signup). Business keys rotate differently: see [Rotate, revoke, delete](/docs/business-keys#rotate-revoke-delete).
+    In **Settings → API Keys**, create a new key, switch your app over to it, then revoke the old one. See [Sign Up](/docs/signup#replace-or-revoke-a-key). Business keys have a **Rotate** button: see [Rotate, revoke, delete](/docs/business-keys#rotate-revoke-delete).
   </Accordion>
 
   <Accordion title="How do I delete data?">
-    Use **Dashboard → Data** for actor-level deletion and export. It gives you a confirmation receipt and logs the deletion, which is what you want for GDPR / DSAR requests.
-
-    There is no SDK method for server-side deletion today — a programmatic actor-scoped delete is being designed and will land in a future release. Until then, use the dashboard for any deletion need.
+    Email [hello@memsy.io](mailto:hello@memsy.io) and say which actor or organization to delete. There is no self-serve deletion in the dashboard, the API or the SDKs yet. See [Data use, retention, and deletion](/docs/security#data-use-retention-and-deletion).
   </Accordion>
 
   <Accordion title="Are the SDKs thread/concurrency safe?">

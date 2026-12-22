@@ -18,7 +18,7 @@ export interface DocsTab {
 export const DOCS_TABS: DocsTab[] = [
   { id: 'guides', label: 'Guides', defaultUrl: '/docs' },
   { id: 'cookbooks', label: 'Cookbooks', defaultUrl: '/docs/cookbooks' },
-  { id: 'api', label: 'API Reference', defaultUrl: '/docs/memsy-client' },
+  { id: 'api', label: 'API Reference', defaultUrl: '/docs/reference/python/memsy-client' },
 ]
 
 /**

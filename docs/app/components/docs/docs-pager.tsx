@@ -1,41 +1,46 @@
 import Link from 'next/link'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
-interface DocsPagerProps {
-  previous?: { name: string; url: string }
-  next?: { name: string; url: string }
+export interface PagerLink {
+  name: string
+  url: string
+  description?: string
 }
 
-export function DocsPager({ previous, next }: DocsPagerProps) {
+export function DocsPager({ previous, next }: { previous?: PagerLink; next?: PagerLink }) {
   if (!previous && !next) return null
 
   return (
-    <nav className="flex justify-between mt-16 pt-8 border-t border-border">
-      {previous ? (
-        <Link
-          href={previous.url}
-          className="group flex flex-col gap-1 max-w-[45%]"
-        >
-          <span className="text-sm text-muted-foreground">Previous</span>
-          <span className="text-foreground font-medium group-hover:text-[var(--accent)] transition-colors">
-            ← {previous.name}
-          </span>
-        </Link>
-      ) : (
-        <div />
-      )}
-      {next ? (
-        <Link
-          href={next.url}
-          className="group flex flex-col gap-1 items-end text-right max-w-[45%]"
-        >
-          <span className="text-sm text-muted-foreground">Next</span>
-          <span className="text-foreground font-medium group-hover:text-[var(--accent)] transition-colors">
-            {next.name} →
-          </span>
-        </Link>
-      ) : (
-        <div />
-      )}
+    <nav aria-label="Next and previous page" className="mt-20 grid gap-4 border-t border-border pt-8 sm:grid-cols-2">
+      {previous && <PagerCard {...previous} label="Previous" />}
+      {next && <PagerCard {...next} label="Next" forward />}
     </nav>
+  )
+}
+
+function PagerCard({ name, url, description, label, forward }: PagerLink & { label: string; forward?: boolean }) {
+  const Arrow = forward ? ArrowRight : ArrowLeft
+  return (
+    <Link
+      href={url}
+      className={cn(
+        'group flex items-center gap-4 rounded-xl border border-border bg-card p-5 transition-colors duration-200 hover:border-foreground/25',
+        forward && 'flex-row-reverse text-right sm:col-start-2',
+      )}
+    >
+      <Arrow
+        aria-hidden="true"
+        className={cn(
+          'size-5 shrink-0 text-muted-foreground transition-[translate,color] duration-200 group-hover:text-foreground',
+          forward ? 'group-hover:translate-x-1' : 'group-hover:-translate-x-1',
+        )}
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm text-muted-foreground">{label}</span>
+        <span className="block font-medium">{name}</span>
+        {description && <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">{description}</span>}
+      </span>
+    </Link>
   )
 }

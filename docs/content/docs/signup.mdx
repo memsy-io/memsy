@@ -24,7 +24,7 @@ Before you can use the SDK you need a Memsy account, an organization, and an API
   <Step title="Generate an API key">
     Open **Settings → API Keys**.
 
-    1. Click **Create key**, give it a human-readable label (`local-dev`, `ci`, `prod-worker`).
+    1. Click **Create Key** and give it a name you will recognize later (`local-dev`, `ci`, `prod-worker`).
     2. Copy the key immediately — it's shown **only once** and looks like:
 
        ```
@@ -32,12 +32,8 @@ Before you can use the SDK you need a Memsy account, an organization, and an API
        ```
   </Step>
 
-  <Step title="Grab your base URL">
-    The dashboard also shows your **API base URL** (for example `https://api.memsy.io/v1`). Copy it — the SDK needs both the key and the URL.
-  </Step>
-
   <Step title="Store the credentials">
-    Never paste credentials into source code. Set them as environment variables:
+    The SDK needs your key and the base URL, which is `https://api.memsy.io/v1`. Never paste the key into source code. Set both as environment variables:
 
     ```bash
     export MEMSY_BASE_URL="https://api.memsy.io/v1"
@@ -48,9 +44,11 @@ Before you can use the SDK you need a Memsy account, an organization, and an API
   </Step>
 </Steps>
 
-## Rotate or revoke a key
+## Replace or revoke a key
 
-Back in **Settings → API Keys** you can rotate any key at any time. A revoked key stops working immediately; rotation issues a new key and leaves the old one working until you delete it.
+To replace a key without downtime, create a second one in **Settings → API Keys**, switch your app over to it, then revoke the old one. A revoked key stops working within a few minutes at most.
+
+[Business keys](/docs/business-keys#rotate-revoke-delete) have a **Rotate** button, because their memories belong to the application and stay with it.
 
 <Warning>
 If a key is ever exposed in a commit, a log, or a bug report, revoke it from the dashboard and generate a new one before doing anything else.
