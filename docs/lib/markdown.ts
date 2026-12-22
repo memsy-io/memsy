@@ -1,7 +1,7 @@
 /** How a component reads in Markdown. Anything not listed keeps only its contents. */
 const OPENING: Record<string, (name: string, href: string) => string> = {
   Tab: (name) => `**${name}**`,
-  Arch: (name) => `**${name}**`,
+  Call: (name) => `**${name}**`,
   Step: (name) => `### ${name}`,
   Accordion: (name) => `### ${name}`,
   CodeFile: (name) => `**${name}**`,
@@ -26,7 +26,8 @@ export function toMarkdown(mdx: string): string {
     const mark = line.match(/^\s*(`{3,})/)?.[1]
     if (mark && (!fence || mark.length >= fence.length)) fence = fence ? '' : mark
     if (mark || fence) {
-      out.push(quote + line)
+      // Which lines belong to whom is for the home page, not for a reader.
+      out.push(quote + (mark ? line.replace(/ \w+=\d+-\d+/g, '') : line))
       continue
     }
 

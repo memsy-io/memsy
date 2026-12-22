@@ -4,6 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { toMarkdown } from '@/lib/markdown'
 
 describe('toMarkdown', () => {
+  it('leaves out notes that are only for our own highlighter', () => {
+    expect(toMarkdown('```python mia=2-6 owen=7-11\nx = 1-2\n```').trim()).toBe('```python\nx = 1-2\n```')
+  })
+
   it('keeps what is inside components, without the indentation', () => {
     const page = `---
 title: Page

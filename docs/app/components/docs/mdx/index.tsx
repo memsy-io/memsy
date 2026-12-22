@@ -17,7 +17,7 @@ import { EventFlow, SharingTree } from './figures'
 import { Hero } from '../home/hero'
 import { Facts, Fact, Section } from '../home/section'
 import { StartCard, StartCards } from '../home/start-card'
-import { Arch, Walkthrough } from '../home/walkthrough'
+import { Call, Walkthrough } from '../home/walkthrough'
 
 // Re-export for direct imports
 export { Card, CardGroup } from './card'
@@ -74,7 +74,7 @@ export function getMDXComponents(): MDXComponents {
     // Home page only
     Hero,
     Walkthrough,
-    Arch,
+    Call,
     Section,
     StartCards,
     StartCard,

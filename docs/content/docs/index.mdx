@@ -6,7 +6,9 @@ description: Long-term memory for AI agents, shared across the roles, teams and 
 <Hero />
 
 <Walkthrough>
-  <Arch title="Send what happened">
+  <Call title="Send what people say">
+    Call `ingest()` with each message. Memsy works out what is worth keeping.
+
     <Tabs>
       <Tab title="Python">
         ```python mia=2-6 owen=7-11
@@ -55,8 +57,10 @@ description: Long-term memory for AI agents, shared across the roles, teams and 
         ```
       </Tab>
     </Tabs>
-  </Arch>
-  <Arch title="Ask about it later">
+  </Call>
+  <Call title="Ask before you answer">
+    Call `search()` with the question, and give your model what comes back.
+
     <Tabs>
       <Tab title="Python">
         ```python ask=1-12
@@ -100,7 +104,7 @@ description: Long-term memory for AI agents, shared across the roles, teams and 
         ```
       </Tab>
     </Tabs>
-  </Arch>
+  </Call>
 </Walkthrough>
 
 <Section title="Start with what you are building">

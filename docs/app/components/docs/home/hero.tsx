@@ -9,8 +9,8 @@ export function Hero() {
       </h1>
       <div className="min-w-0">
         <p className="max-w-[52ch] text-lg leading-relaxed text-body text-pretty">
-          Send Memsy what people tell your app. Ask for it later, for that person or for everyone in their role, team
-          and org.
+          Memsy remembers what people tell your app. Later it gives that back, to the same person or to everyone in
+          their role, team or org.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link
