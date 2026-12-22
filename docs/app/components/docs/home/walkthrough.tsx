@@ -52,7 +52,7 @@ export function Walkthrough({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true)
-    const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.3 })
+    const watch = new IntersectionObserver((entries) => setSeen(entries.at(-1)!.isIntersecting), { threshold: 0.3 })
     watch.observe(story.current!)
     return () => watch.disconnect()
   }, [])
