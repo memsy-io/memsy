@@ -1,0 +1,151 @@
+---
+title: Shared Memory
+description: How a fact goes from one person to their role, team and org, and how to search for it.
+---
+
+Every memory starts with one person. When enough people say the same thing, Memsy writes a shared version that their whole role can use, then their team, then the org. The next person who asks gets the answer without anyone having told them.
+
+## When a memory is shared
+
+| From | To | When |
+|---|---|---|
+| A person | Their role | 2 people in the role said it |
+| A role | Their team | 3 roles on the team know it |
+| A team | The org | 5 teams know it |
+
+A few things to know:
+
+- **It takes a while.** Memsy looks for new agreement about once an hour, so a shared memory doesn't appear the moment the second person speaks.
+- **The original stays.** Everyone keeps their own memory. The shared one is a new memory, written so that it makes sense without the conversation it came from.
+- **Personal facts stay personal.** "I prefer dark mode" isn't useful to a role, so Memsy leaves it where it is. Facts that are too vague are skipped too.
+- **Without a role, it takes more people.** When events carry no `role_id`, there is no role to share with. Then 5 people have to say the same thing, and it goes straight to the org.
+- **Memories from personal connectors are never shared.** What comes from someone's own Google Drive or OneDrive stays theirs.
+
+<Note>
+These numbers describe Memsy today and may change. Don't build logic that depends on them.
+</Note>
+
+## 1. Tag events with a role and a team
+
+Create your roles and teams [with the SDK](/docs/onboarding) or in [Memsy Studio](/docs/studio). Then send their ids with every event:
+
+<Tabs>
+  <Tab title="Python">
+    ```python
+    from memsy import EventPayload
+
+    client.ingest([
+        EventPayload(
+            actor_id="mia",
+            session_id="chat_1",
+            kind="user_message",
+            content="Refunds over $500 need a manager to approve them.",
+            role_id="role_support",
+            team_id="team_cx",
+        ),
+    ])
+    ```
+  </Tab>
+  <Tab title="Node">
+    ```ts
+    await client.ingest([
+      {
+        actorId: 'mia',
+        sessionId: 'chat_1',
+        kind: 'user_message',
+        content: 'Refunds over $500 need a manager to approve them.',
+        roleId: 'role_support',
+        teamId: 'team_cx',
+      },
+    ]);
+    ```
+  </Tab>
+  <Tab title="cURL">
+    ```bash
+    curl -X POST "$MEMSY_BASE_URL/ingest" \
+      -H "Authorization: Bearer $MEMSY_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "events": [
+          {
+            "actor_id": "mia",
+            "session_id": "chat_1",
+            "kind": "user_message",
+            "content": "Refunds over $500 need a manager to approve them.",
+            "role_id": "role_support",
+            "team_id": "team_cx"
+          }
+        ]
+      }'
+    ```
+  </Tab>
+</Tabs>
+
+So far this is Mia's memory. Once Owen, also in Support, says the same in his own words, it becomes something Support knows.
+
+## 2. Send the same ids when you search
+
+Jules is new in Support and has never mentioned refunds. Search for Jules, with Jules's role and team:
+
+<Tabs>
+  <Tab title="Python">
+    ```python
+    found = client.search(
+        "Can I refund $640 myself?",
+        actor_id="jules",
+        role_ids=["role_support"],
+        team_ids=["team_cx"],
+    )
+
+    for memory in found.results:
+        print(memory.score, memory.content)
+    ```
+  </Tab>
+  <Tab title="Node">
+    ```ts
+    const found = await client.search('Can I refund $640 myself?', {
+      actorId: 'jules',
+      roleIds: ['role_support'],
+      teamIds: ['team_cx'],
+    });
+
+    for (const memory of found.results) {
+      console.log(memory.score, memory.content);
+    }
+    ```
+  </Tab>
+  <Tab title="cURL">
+    ```bash
+    curl -X POST "$MEMSY_BASE_URL/search" \
+      -H "Authorization: Bearer $MEMSY_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "query": "Can I refund $640 myself?",
+        "actor_id": "jules",
+        "role_ids": ["role_support"],
+        "team_ids": ["team_cx"]
+      }'
+    ```
+  </Tab>
+</Tabs>
+
+The results hold Jules's own memories, what Support and the customer team have learned, and what the whole org knows. They never hold Mia's or Owen's personal memories.
+
+<Warning>
+**Leaving out `role_ids` and `team_ids` raises no error.** You get Jules's own memories and org knowledge, and nothing from Support. If shared memories seem to be missing, check this first.
+</Warning>
+
+## See what has been shared
+
+The **Promotions** page in the [console](https://app.memsy.io) lists every shared memory with the memories it came from.
+
+## Turn sharing off
+
+Sharing is on by default and works inside one org only. If the people in an org don't know each other, such as the individual customers of your product, [turn it off for that org](/docs/business-keys#enterprise-and-individual-customers) before any traffic.
+
+Roles and teams decide what a search returns. They are not permissions: see [Organization isolation](/docs/security#organization-isolation).
+
+## Next
+
+- Create roles and teams → **[Onboarding Hierarchy](/docs/onboarding)**.
+- Every search option → **[Searching Memory](/docs/searching-memory)**.

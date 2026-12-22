@@ -88,7 +88,7 @@ In the SDKs a memory surfaces as a `SearchResult`:
     ```ts
     import type { SearchResult } from '@memsy-io/memsy';
 
-    const result: SearchResult = {
+    const result: Partial<SearchResult> = {
       id: 'mem_01JK...',
       content: 'User prefers dark mode across apps.',
       score: 0.84,

@@ -187,12 +187,12 @@ except BillingNotEnabledError as e:
 
 ## Business key errors
 
-Two errors come from the rules for [business keys](/docs/business-keys). They add no attributes of their own; `error_code` (`errorCode` in Node) tells them apart.
+Two errors come from the rules for [business keys](/docs/business-keys). They add no attributes of their own; `error_code` (`errorCode` in Node) tells them apart. In Node, their names start with `Memsy`.
 
-| Python | Node | `error_code` | HTTP | When |
-|---|---|---|---|---|
-| `ActorIdRequiredError` | `MemsyActorIdRequiredError` | `actor_id_required` | 400 | A business key searches without `actor_id` |
-| `OwnerNotAllowedError` | `MemsyOwnerNotAllowedError` | `owner_not_allowed` | 403 | A business key calls a connector route. Over the HTTP API, also when an ingest sets an `owner_user_id` the key can't set |
+| Error | `error_code` | HTTP | When |
+|---|---|---|---|
+| `ActorIdRequiredError` | `actor_id_required` | 400 | A business key searches without `actor_id` |
+| `OwnerNotAllowedError` | `owner_not_allowed` | 403 | A business key calls a connector route. Over the HTTP API, also when an ingest sets an `owner_user_id` the key can't set |
 
 `OwnerNotAllowedError` is a kind of `AuthorizationError`, so code that already catches `AuthorizationError` still catches it.
 

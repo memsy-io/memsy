@@ -252,6 +252,8 @@ Once the hierarchy is set up, tag events at ingest time. **This part works from 
 
 The memory extractor uses the role's/team's `promotion_prompt` to bias extraction toward relevant facts for that context.
 
+To read back what a role or team has learned, send the same ids as `role_ids` and `team_ids` when you search. See [Shared Memory](/docs/shared-memory).
+
 ---
 
 ## Response model
@@ -273,6 +275,7 @@ See [Python models reference](/docs/reference/python/models) or [Node models ref
 
 ## See also
 
+- **[Shared Memory](/docs/shared-memory)** — when a fact becomes role, team or org knowledge.
 - **[Ingesting Events](/docs/ingesting-events)** — `role_id` / `team_id` on `EventPayload`.
 - **[Console Memories](/docs/console-memories)** — browse memories scoped to roles/teams.
 - Reference: [`MemsyClient` (Python)](/docs/reference/python/memsy-client) · [`MemsyClient` (Node)](/docs/reference/node/memsy-client).

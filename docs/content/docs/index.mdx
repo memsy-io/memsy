@@ -1,69 +1,100 @@
 ---
 title: Memsy Docs
-description: Persistent memory for AI agents and applications. Official SDKs for Python and Node.js, plus the raw HTTP API.
+description: Long-term memory for AI agents, shared across the roles, teams and org that use them. SDKs for Python and Node.js, an HTTP API, and plugins for coding agents.
 ---
 
-**Memsy** turns the raw events your AI app produces — user messages, assistant replies, tool results — into structured, searchable long-term memory.
+Memsy turns what people tell your AI app into memory it can search later. When people in the same role say the same thing, the whole role gets to know it.
 
-This site documents the **Memsy HTTP API** and the official client libraries. Code examples throughout the docs are tabbed for **Python**, **Node.js**, and **cURL** — pick the language you work in.
+It takes two calls: one to send what happened, one to ask.
 
 <Tabs>
   <Tab title="Python">
-    ```bash
-    pip install memsy
+    ```python
+    # pip install memsy
+    client.ingest([
+        EventPayload(
+            actor_id="mia",
+            session_id="chat_1",
+            kind="user_message",
+            content="Refunds over $500 need a manager to approve them.",
+            role_id="role_support",
+        ),
+    ])
+
+    client.search("Can I refund $640?", actor_id="mia", role_ids=["role_support"])
     ```
   </Tab>
   <Tab title="Node">
-    ```bash
-    npm install @memsy-io/memsy
+    ```ts
+    // npm install @memsy-io/memsy
+    await client.ingest([
+      {
+        actorId: 'mia',
+        sessionId: 'chat_1',
+        kind: 'user_message',
+        content: 'Refunds over $500 need a manager to approve them.',
+        roleId: 'role_support',
+      },
+    ]);
+
+    await client.search('Can I refund $640?', { actorId: 'mia', roleIds: ['role_support'] });
     ```
   </Tab>
   <Tab title="cURL">
     ```bash
-    # No install — call the API directly with any HTTP client.
-    curl -H "Authorization: Bearer $MEMSY_API_KEY" "$MEMSY_BASE_URL/health"
+    curl -X POST "$MEMSY_BASE_URL/ingest" \
+      -H "Authorization: Bearer $MEMSY_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"events": [{"actor_id": "mia", "session_id": "chat_1", "kind": "user_message", "content": "Refunds over $500 need a manager to approve them.", "role_id": "role_support"}]}'
+
+    curl -X POST "$MEMSY_BASE_URL/search" \
+      -H "Authorization: Bearer $MEMSY_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"query": "Can I refund $640?", "actor_id": "mia", "role_ids": ["role_support"]}'
     ```
   </Tab>
 </Tabs>
 
+The [Quickstart](/docs/quickstart) has the full version, from getting a key to your first result.
+
+## Start with what you are building
+
 <CardGroup cols={2}>
-  <Card title="Quickstart" icon="rocket" href="/docs/quickstart">
-    Sign up, install, and make your first call in under five minutes.
+  <Card title="An app or agent" icon="rocket" href="/docs/quickstart">
+    Add memory with the Python or Node SDK, or plain HTTP. About five minutes.
   </Card>
-  <Card title="Memsy Studio" icon="flask" href="/docs/studio">
-    Try Memsy in the dashboard — drop text or documents in and watch them become memory, no code required.
+  <Card title="A coding agent with memory" icon="terminal" href="/docs/claude-code">
+    Plugins for Claude Code, Codex, Hermes and OpenClaw, and an MCP server for Cursor, VS Code and others.
   </Card>
-  <Card title="Core Concepts" icon="book" href="/docs/events-and-memories">
-    Events, memories, actors, sessions, and the async processing model.
+  <Card title="Memory from your team's tools" icon="plug" href="/docs/connectors">
+    Connect Slack, Notion, Google Drive, GitHub, OneDrive or S3 from the console, without code.
   </Card>
-  <Card title="Cookbooks" icon="gear" href="/docs/cookbooks">
-    Runnable end-to-end recipes — Next.js, FastAPI, Slack, and tool-calling agents.
-  </Card>
-  <Card title="Python Reference" icon="code" href="/docs/reference/python/memsy-client">
-    Every public class, method, and model in the Python SDK — with typed parameter tables.
-  </Card>
-  <Card title="Node Reference" icon="code" href="/docs/reference/node/memsy-client">
-    The Node.js SDK API surface — `MemsyClient`, error classes, and types.
+  <Card title="Nothing yet, just looking" icon="flask" href="/docs/studio">
+    Paste text or drop a file into Memsy Studio and see what it remembers.
   </Card>
 </CardGroup>
 
-## What the SDKs do
+## Understand how it works
 
-- Ship events to Memsy with a single `ingest()` call (batched, async on the server).
-- Retrieve semantically relevant memories with `search()`.
-- Surface usage, rate-limit, and plan information on every response.
-- Map HTTP errors to strongly-typed exceptions (`AuthenticationError`, `RateLimitExceeded`, `MemsyAuthError`, …).
-- Retry rate-limited requests automatically with exponential backoff.
+<CardGroup cols={2}>
+  <Card title="Events and memories" icon="book" href="/docs/events-and-memories">
+    What you send, and what Memsy keeps.
+  </Card>
+  <Card title="Shared memory" icon="users" href="/docs/shared-memory">
+    How a fact goes from one person to their role, team and org.
+  </Card>
+</CardGroup>
 
-## What they do not do
+## Good to know
 
-The SDKs are thin HTTP clients. They do not run memory extraction, embeddings, or vector search locally — all processing happens on the Memsy platform.
+- **All processing happens on Memsy.** The SDKs are thin HTTP clients: no extraction, embeddings or vector search run on your side.
+- **`ingest()` returns before the memory is ready.** It usually takes a few seconds. See [Async Processing](/docs/async-processing).
+- **Rate-limited calls are retried for you**, and errors arrive as typed exceptions. See [Error Handling](/docs/error-handling).
+- **Your data stays in your org.** See [Security and Data Handling](/docs/security).
 
 ## Links
 
-- Dashboard & sign in — [app.memsy.io](https://app.memsy.io)
-- Python package — [pypi.org/project/memsy](https://pypi.org/project/memsy/)
-- Node package — [npmjs.com/package/@memsy-io/memsy](https://www.npmjs.com/package/@memsy-io/memsy)
-- Source code — [github.com/memsy-io/memsy](https://github.com/memsy-io/memsy)
-
-Ready? Head to the **[Quickstart](/docs/quickstart)**.
+- Console: [app.memsy.io](https://app.memsy.io)
+- Python package: [pypi.org/project/memsy](https://pypi.org/project/memsy/)
+- Node package: [npmjs.com/package/@memsy-io/memsy](https://www.npmjs.com/package/@memsy-io/memsy)
+- Source code: [github.com/memsy-io/memsy](https://github.com/memsy-io/memsy)
