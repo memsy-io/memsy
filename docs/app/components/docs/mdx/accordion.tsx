@@ -1,18 +1,7 @@
-'use client'
+import { ChevronDown } from 'lucide-react'
 
-import { useState } from 'react'
-import { cn } from '@/lib/utils'
-
-interface AccordionGroupProps {
-  children: React.ReactNode
-}
-
-export function AccordionGroup({ children }: AccordionGroupProps) {
-  return (
-    <div className="my-6 divide-y divide-border rounded-lg border border-border">
-      {children}
-    </div>
-  )
+export function AccordionGroup({ children }: { children: React.ReactNode }) {
+  return <div className="my-6 divide-y divide-border border-y border-border">{children}</div>
 }
 
 interface AccordionProps {
@@ -21,36 +10,18 @@ interface AccordionProps {
   defaultOpen?: boolean
 }
 
+/** A native disclosure, so the browser's own search finds and opens an answer. */
 export function Accordion({ title, children, defaultOpen = false }: AccordionProps) {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
   return (
-    <div>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        aria-expanded={isOpen}
-        className="flex w-full items-center justify-between px-4 py-4 text-left font-medium text-foreground hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-inset"
-      >
-        <span>{title}</span>
-        <svg
+    <details open={defaultOpen} className="group/answer accordion">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium text-foreground transition-colors hover:text-[var(--accent)] [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown
           aria-hidden="true"
-          className={cn(
-            'w-5 h-5 text-muted-foreground transition-transform duration-200',
-            isOpen && 'rotate-180'
-          )}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-      {isOpen && (
-        <div className="px-4 pb-4 text-body [&>p]:m-0">
-          {children}
-        </div>
-      )}
-    </div>
+          className="size-5 shrink-0 text-muted-foreground transition-transform duration-300 group-open/answer:rotate-180"
+        />
+      </summary>
+      <div className="pb-5 text-body [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">{children}</div>
+    </details>
   )
 }

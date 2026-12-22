@@ -2,17 +2,12 @@
 
 import { useDocsSearch } from 'fumadocs-core/search/client'
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
+import { getPageIcon } from '@/lib/page-icons'
 import { cn, plainText } from '@/lib/utils'
 
 export function SearchTrigger() {
   const [open, setOpen] = useState(false)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -33,26 +28,29 @@ export function SearchTrigger() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         className={cn(
-          'flex items-center justify-center gap-3 rounded-lg min-w-[44px] min-h-[44px] sm:w-full sm:max-w-md sm:px-4',
-          'sm:bg-muted/50 sm:border sm:border-border/50',
-          'text-sm text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border',
-          'transition-all'
+          'flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-full sm:mr-1 sm:min-h-10 sm:w-60 sm:border sm:border-border sm:bg-card sm:pr-1.5 sm:pl-3.5',
+          'text-sm text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground'
         )}
       >
         <SearchIcon className="w-5 h-5 shrink-0 sm:w-4 sm:h-4" />
         <span className="flex-1 text-left max-sm:sr-only">Search the docs</span>
-        <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded bg-background/80 text-xs font-mono text-muted-foreground border border-border/40">
-          <span>⌘</span>K
-        </kbd>
+        <kbd className="hidden rounded-full border border-border px-2 py-1 font-sans text-xs text-muted-foreground sm:inline">⌘K</kbd>
       </button>
 
-      {mounted && open && createPortal(
-        <SearchDialog onClose={() => setOpen(false)} />,
-        document.body
-      )}
+      {open && <SearchDialog onClose={() => setOpen(false)} />}
     </>
   )
 }
+
+/** Where most people are heading, for when nothing has been typed yet. */
+const SUGGESTIONS = [
+  { name: 'Quickstart', url: '/docs/quickstart' },
+  { name: 'Shared Memory', url: '/docs/shared-memory' },
+  { name: 'Searching Memory', url: '/docs/searching-memory' },
+  { name: 'Error Handling', url: '/docs/error-handling' },
+  { name: 'Python API reference', url: '/docs/reference/python/memsy-client' },
+  { name: 'Node API reference', url: '/docs/reference/node/memsy-client' },
+]
 
 interface SearchDialogProps {
   onClose: () => void
@@ -86,13 +84,15 @@ function SearchDialog({ onClose }: SearchDialogProps) {
   const { search, setSearch, query } = useDocsSearch({ type: 'fetch' })
   const [selectedIndex, setSelectedIndex] = useState(0)
   const resultsRef = useRef<HTMLUListElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
 
   const results = query.data && query.data !== 'empty' ? query.data : []
+  const urls = search.length === 0 ? SUGGESTIONS.map((page) => page.url) : results.map((result) => result.url)
 
   // Reset selection when results change
   useEffect(() => {
     setSelectedIndex(0)
-  }, [results])
+  }, [query.data, search.length])
 
   const handleSelect = useCallback(
     (url: string) => {
@@ -102,33 +102,14 @@ function SearchDialog({ onClose }: SearchDialogProps) {
     [router, onClose]
   )
 
-  // Keyboard navigation
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose()
-        return
-      }
-
-      if (results.length === 0) return
-
-      if (e.key === 'ArrowDown') {
-        e.preventDefault()
-        setSelectedIndex((prev) => (prev + 1) % results.length)
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault()
-        setSelectedIndex((prev) => (prev - 1 + results.length) % results.length)
-      } else if (e.key === 'Enter') {
-        e.preventDefault()
-        if (results[selectedIndex]) {
-          handleSelect(results[selectedIndex].url)
-        }
-      }
-    }
-
-    document.addEventListener('keydown', down)
-    return () => document.removeEventListener('keydown', down)
-  }, [onClose, results, selectedIndex, handleSelect])
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (urls.length === 0) return
+    if (e.key === 'ArrowDown') setSelectedIndex((prev) => (prev + 1) % urls.length)
+    else if (e.key === 'ArrowUp') setSelectedIndex((prev) => (prev - 1 + urls.length) % urls.length)
+    else if (e.key === 'Enter' && urls[selectedIndex]) handleSelect(urls[selectedIndex])
+    else return
+    e.preventDefault()
+  }
 
   // Scroll selected item into view
   useEffect(() => {
@@ -140,8 +121,9 @@ function SearchDialog({ onClose }: SearchDialogProps) {
     }
   }, [selectedIndex])
 
-  // Prevent body scroll when modal is open
+  // The browser keeps the focus inside and closes on Escape. The page behind still has to be held.
   useEffect(() => {
+    dialogRef.current?.showModal()
     document.body.style.overflow = 'hidden'
     return () => {
       document.body.style.overflow = ''
@@ -149,66 +131,78 @@ function SearchDialog({ onClose }: SearchDialogProps) {
   }, [])
 
   return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-start justify-center"
-      style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, paddingTop: '10%' }}
+    <dialog
+      ref={dialogRef}
+      aria-label="Search the docs"
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      onKeyDown={onKeyDown}
+      className="search-dialog mx-auto mt-[12vh] mb-auto w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-2xl border border-border bg-popover p-0 text-popover-foreground shadow-2xl"
     >
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/50 dark:bg-black/70"
-        style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Dialog */}
-      <div
-        className="relative w-full max-w-2xl mx-4"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="search-dialog-title"
-      >
-        <div className="bg-background border border-border rounded-xl shadow-2xl overflow-hidden">
-          <h2 id="search-dialog-title" className="sr-only">Search documentation</h2>
           {/* Search input */}
           <div className="flex items-center gap-3 px-4 border-b border-border">
             <SearchIcon className="w-5 h-5 text-muted-foreground shrink-0" aria-hidden="true" />
             <input
               type="text"
+              role="combobox"
+              aria-expanded={urls.length > 0}
+              aria-controls="search-options"
+              aria-activedescendant={urls.length > 0 ? `search-option-${selectedIndex}` : undefined}
               aria-label="Search documentation"
-              placeholder="Search..."
+              placeholder="Search the docs"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="flex-1 py-4 bg-transparent text-foreground placeholder:text-muted-foreground text-base border-none outline-none focus:outline-none focus:ring-0 focus:border-none"
               style={{ outline: 'none', boxShadow: 'none' }}
               autoFocus
             />
-            <kbd className="px-2 py-1 rounded bg-muted text-xs text-muted-foreground font-mono border border-border">
-              ESC
-            </kbd>
           </div>
 
           {/* Results */}
           <div className="max-h-[60vh] overflow-y-auto">
             {search.length === 0 ? (
-              <div className="p-8 text-center text-muted-foreground">
-                <p>Start typing to search...</p>
-              </div>
+              <ul ref={resultsRef} id="search-options" role="listbox" aria-label="Suggested pages" className="p-2">
+                {SUGGESTIONS.map((page, index) => {
+                  const Icon = getPageIcon(page.url)
+                  return (
+                    <li key={page.url} role="presentation">
+                      <button
+                        type="button"
+                        id={`search-option-${index}`}
+                        tabIndex={-1}
+                        role="option"
+                        aria-selected={selectedIndex === index}
+                        onClick={() => handleSelect(page.url)}
+                        onMouseEnter={() => setSelectedIndex(index)}
+                        className={cn(
+                          'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left',
+                          selectedIndex === index ? 'bg-foreground/[0.07] text-foreground' : 'text-body',
+                        )}
+                      >
+                        <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
+                        {page.name}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
             ) : query.isLoading ? (
               <div className="p-8 text-center text-muted-foreground">
                 <p>Searching...</p>
               </div>
             ) : results.length > 0 ? (
-              <ul ref={resultsRef} role="listbox" aria-label="Search results" className="py-2">
+              <ul ref={resultsRef} id="search-options" role="listbox" aria-label="Search results" className="py-2">
                 {results.map((result, index) => {
                   // A page, followed by the headings and passages in it that match.
                   const isPage = result.type === 'page'
                   const path = result.breadcrumbs?.slice(1).join(' / ')
 
                   return (
-                    <li key={result.id}>
+                    <li key={result.id} role="presentation">
                       <button
                         type="button"
+                        id={`search-option-${index}`}
+                        tabIndex={-1}
                         onClick={() => handleSelect(result.url)}
                         onMouseEnter={() => setSelectedIndex(index)}
                         role="option"
@@ -251,27 +245,12 @@ function SearchDialog({ onClose }: SearchDialogProps) {
             )}
           </div>
 
-          {/* Footer with keyboard hints */}
-          {results.length > 0 && (
-            <div className="flex items-center gap-4 px-4 py-2 border-t border-border bg-muted/30 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono">↑</kbd>
-                <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono">↓</kbd>
-                <span className="ml-1">to navigate</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono">↵</kbd>
-                <span className="ml-1">to select</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono">esc</kbd>
-                <span className="ml-1">to close</span>
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+          <p className="hidden gap-5 border-t border-border px-4 py-2.5 text-xs text-muted-foreground sm:flex">
+            <span>↑ ↓ to move</span>
+            <span>↵ to open</span>
+            <span>esc to close</span>
+          </p>
+    </dialog>
   )
 }
 

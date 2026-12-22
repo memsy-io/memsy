@@ -2,6 +2,7 @@
 
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 export function ThemeToggle() {
   // Resolved, because the setting itself can also be "system".
@@ -16,9 +17,28 @@ export function ThemeToggle() {
     return <div className="w-11 h-11" />
   }
 
+  /** The other theme opens up from the button, where the browser can do that. */
+  const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const swap = () => flushSync(() => setTheme(theme === 'dark' ? 'light' : 'dark'))
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap()
+
+    const { left, top, width, height } = e.currentTarget.getBoundingClientRect()
+    const [x, y] = [left + width / 2, top + height / 2]
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+    const circle = (r: number) => `circle(${r}px at ${x}px ${y}px)`
+    document.startViewTransition(swap).ready.then(
+      () =>
+        document.documentElement.animate(
+          { clipPath: [circle(0), circle(reach)] },
+          { duration: 520, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', pseudoElement: '::view-transition-new(root)' },
+        ),
+      () => {}, // skipped, because another one began; the theme has changed all the same
+    )
+  }
+
   return (
     <button
-      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+      onClick={toggle}
       className="flex items-center justify-center w-11 h-11 rounded-lg text-muted-foreground hover:text-foreground transition-colors"
       aria-label="Toggle theme"
     >

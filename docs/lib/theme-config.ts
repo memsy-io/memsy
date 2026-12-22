@@ -27,6 +27,7 @@ export const siteConfig = {
       { label: "memsy.io", href: "https://memsy.io" },
       { label: "Sign In", href: "https://app.memsy.io" },
       { label: "PyPI", href: "https://pypi.org/project/memsy/" },
+      { label: "npm", href: "https://www.npmjs.com/package/@memsy-io/memsy" },
       {
         label: "GitHub",
         href: "https://github.com/memsy-io/memsy",
@@ -56,7 +57,7 @@ export const themeConfig = {
       titleBar: "#f3f3f4",
     },
     dark: {
-      background: "#0e0e10",
+      background: "#0b0b0d",
       titleBar: "#141416",
     },
   },

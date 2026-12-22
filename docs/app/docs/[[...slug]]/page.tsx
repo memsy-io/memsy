@@ -1,7 +1,12 @@
-import { source } from '@/lib/docs-source'
+import { pageSource, source } from '@/lib/docs-source'
+import { withSteps } from '@/lib/toc'
 import { notFound } from 'next/navigation'
-import { DocsTOC } from '../../components/docs/docs-toc'
+import { DocsTOC, InlineTOC } from '../../components/docs/docs-toc'
 import { DocsPager } from '../../components/docs/docs-pager'
+import { Enter } from '../../components/docs/enter'
+import { Contents } from '../../components/docs/home/contents'
+import { Section } from '../../components/docs/home/section'
+import { PageActions } from '../../components/docs/page-actions'
 import { getMDXComponents } from '../../components/docs/mdx'
 import { findNeighbour } from 'fumadocs-core/page-tree'
 import type { Metadata } from 'next'
@@ -41,54 +46,54 @@ export default async function DocsPage({ params }: PageProps) {
   if (!page) notFound()
 
   const MDXContent = page.data.body
-  const toc = page.data.toc
-
-  // Get prev/next navigation using fumadocs utility
   const tree = source.pageTree
-  const neighbours = findNeighbour(tree, page.url)
 
-  // Find section name for the header banner
-  const sectionName = findSectionName(tree, page.url)
+  if (page.url === '/docs') {
+    return (
+      <Enter className="pb-16">
+        <MDXContent components={getMDXComponents()} />
+        <Section title="Everything in the docs">
+          <Contents tree={tree} />
+        </Section>
+      </Enter>
+    )
+  }
+
+  const toc = withSteps(pageSource(page), page.data.toc)
+  const neighbours = findNeighbour(tree, page.url)
+  const link = (node?: { url: string }) => {
+    const target = source.getPages().find((other) => other.url === node?.url)
+    return target && { name: target.data.title, url: target.url, description: target.data.description }
+  }
 
   return (
-    <div className="flex gap-8">
-      {/* Main content */}
-      <article className="flex-1 min-w-0 max-w-3xl">
-        {/* Header banner */}
-        <header className="mb-8 pb-6 border-b border-border">
-          <p className="text-sm text-[var(--accent)] font-medium mb-2">
-            {sectionName}
-          </p>
-          <h1 className="text-3xl font-bold text-foreground">
-            {page.data.title}
-          </h1>
+    // The key makes a new page a new element, which is what plays the entrance.
+    <Enter key={page.url} className="flex gap-12 pt-10 pb-20 xl:gap-16">
+      <article className="mx-auto min-w-0 max-w-[46rem] flex-1">
+        <header className="mb-10">
+          <p className="mb-2 text-sm text-muted-foreground">{findSectionName(tree, page.url)}</p>
+          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+            <h1 className="min-w-0 text-[2.125rem] leading-[1.1] font-medium tracking-[-0.035em] text-balance sm:text-[2.5rem]">
+              {page.data.title}
+            </h1>
+            <PageActions url={page.url} />
+          </div>
           {page.data.description && (
-            <p className="mt-3 text-base text-muted-foreground">
-              {page.data.description}
-            </p>
+            <p className="mt-4 text-lg leading-relaxed text-pretty text-muted-foreground">{page.data.description}</p>
           )}
         </header>
 
-        {/* MDX content */}
+        <InlineTOC toc={toc} />
+
         <div className="prose prose-slate dark:prose-invert max-w-none">
           <MDXContent components={getMDXComponents()} />
         </div>
 
-        <DocsPager
-          previous={neighbours.previous ? {
-            name: typeof neighbours.previous.name === 'string' ? neighbours.previous.name : 'Previous',
-            url: neighbours.previous.url
-          } : undefined}
-          next={neighbours.next ? {
-            name: typeof neighbours.next.name === 'string' ? neighbours.next.name : 'Next',
-            url: neighbours.next.url
-          } : undefined}
-        />
+        <DocsPager previous={link(neighbours.previous)} next={link(neighbours.next)} />
       </article>
 
-      {/* Table of contents */}
       <DocsTOC toc={toc} />
-    </div>
+    </Enter>
   )
 }
 

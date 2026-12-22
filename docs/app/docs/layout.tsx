@@ -1,7 +1,6 @@
 import { source } from '@/lib/docs-source'
 import { DocsSidebar } from '../components/docs/docs-sidebar'
 import { DocsHeader } from '../components/docs/docs-header'
-import { DocsTabs } from '../components/docs/docs-tabs'
 import { siteConfig } from '@/lib/theme-config'
 
 export default function DocsLayout({
@@ -16,15 +15,10 @@ export default function DocsLayout({
       {/* Header with mobile navigation */}
       <DocsHeader tree={tree} />
 
-      {/* Section tabs (desktop) — sticky under the header */}
-      <div className="hidden lg:block sticky top-16 z-40 bg-background/95 backdrop-blur-lg supports-[backdrop-filter]:bg-background/85">
-        <DocsTabs tree={tree} />
-      </div>
-
       {/* Main content */}
       <div className="flex-1">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex gap-8">
+        <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8">
+          <div className="flex gap-10">
             <DocsSidebar tree={tree} />
             <main className="flex-1 min-w-0">
               {children}
@@ -35,12 +29,12 @@ export default function DocsLayout({
 
       {/* Footer */}
       <footer className="border-t border-border py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
             <p className="text-sm text-muted-foreground">
               {siteConfig.footer.copyright}
             </p>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
               {siteConfig.footer.links.map((link) => (
                 <a
                   key={link.href}

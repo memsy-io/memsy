@@ -1,7 +1,6 @@
 import type { MDXComponents } from 'mdx/types'
 import Link from 'next/link'
 import Image from 'next/image'
-import { cn } from '@/lib/utils'
 
 // Component imports
 import { Card, CardGroup } from './card'
@@ -14,6 +13,11 @@ import { CodeBlock } from './code-block'
 import { Frame } from './frame'
 import { YouTube } from './youtube'
 import { Pre } from './pre'
+import { EventFlow, SharingTree } from './figures'
+import { Hero } from '../home/hero'
+import { Facts, Fact, Section } from '../home/section'
+import { StartCard, StartCards } from '../home/start-card'
+import { Arch, Walkthrough } from '../home/walkthrough'
 
 // Re-export for direct imports
 export { Card, CardGroup } from './card'
@@ -26,6 +30,20 @@ export { CodeBlock } from './code-block'
 export { Frame } from './frame'
 export { YouTube } from './youtube'
 export { Pre } from './pre'
+
+function HeadingLink({ id, children }: { id?: string; children: React.ReactNode }) {
+  return (
+    <a href={`#${id}`} className="text-inherit no-underline">
+      {children}
+      <span
+        aria-hidden="true"
+        className="ml-2 text-muted-foreground opacity-0 transition-opacity group-hover/heading:opacity-100"
+      >
+        #
+      </span>
+    </a>
+  )
+}
 
 export function getMDXComponents(): MDXComponents {
   return {
@@ -49,6 +67,20 @@ export function getMDXComponents(): MDXComponents {
     Frame,
     YouTube,
 
+    // Figures
+    EventFlow,
+    SharingTree,
+
+    // Home page only
+    Hero,
+    Walkthrough,
+    Arch,
+    Section,
+    StartCards,
+    StartCard,
+    Facts,
+    Fact,
+
     // HTML element overrides
     h1: ({ children, id }) => (
       <h1 id={id} className="scroll-m-20 text-4xl font-bold tracking-tight mt-8 mb-4 first:mt-0">
@@ -56,21 +88,17 @@ export function getMDXComponents(): MDXComponents {
       </h1>
     ),
     h2: ({ children, id }) => (
-      <h2 id={id} className="scroll-m-20 text-2xl font-semibold tracking-tight mt-10 mb-4 pb-2 border-b border-border">
-        <a href={`#${id}`} className="hover:underline">
-          {children}
-        </a>
+      <h2 id={id} className="group/heading scroll-m-24 mt-14 mb-4 text-[1.625rem] leading-tight font-medium tracking-[-0.025em]">
+        <HeadingLink id={id}>{children}</HeadingLink>
       </h2>
     ),
     h3: ({ children, id }) => (
-      <h3 id={id} className="scroll-m-20 text-xl font-semibold tracking-tight mt-8 mb-4">
-        <a href={`#${id}`} className="hover:underline">
-          {children}
-        </a>
+      <h3 id={id} className="group/heading scroll-m-24 mt-10 mb-3 text-lg leading-snug font-medium tracking-[-0.015em]">
+        <HeadingLink id={id}>{children}</HeadingLink>
       </h3>
     ),
     h4: ({ children, id }) => (
-      <h4 id={id} className="scroll-m-20 text-lg font-semibold tracking-tight mt-6 mb-4">
+      <h4 id={id} className="scroll-m-24 mt-8 mb-3 font-medium">
         {children}
       </h4>
     ),
@@ -117,26 +145,26 @@ export function getMDXComponents(): MDXComponents {
     ),
     hr: () => <hr className="my-8 border-border" />,
     table: ({ children }) => (
-      <div className="my-6 w-full overflow-x-auto">
-        <table className="w-full border-collapse text-sm">
+      <div className="my-6 w-full overflow-x-auto rounded-xl border border-border">
+        <table className="m-0 w-full border-collapse text-sm">
           {children}
         </table>
       </div>
     ),
     thead: ({ children }) => (
-      <thead className="bg-muted/60">{children}</thead>
+      <thead className="bg-card">{children}</thead>
     ),
     tbody: ({ children }) => (
       <tbody className="divide-y divide-border">{children}</tbody>
     ),
     tr: ({ children }) => <tr>{children}</tr>,
     th: ({ children }) => (
-      <th className="px-3 py-3 text-left font-semibold text-foreground border-b border-border">
+      <th className="border-b border-border px-4 py-2.5 text-left font-medium text-muted-foreground">
         {children}
       </th>
     ),
     td: ({ children }) => (
-      <td className="px-3 py-3 align-top text-body">{children}</td>
+      <td className="px-4 py-3 align-top text-body">{children}</td>
     ),
     pre: Pre,
     code: ({ children, className }) => {

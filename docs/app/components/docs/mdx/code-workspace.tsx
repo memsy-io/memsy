@@ -388,7 +388,7 @@ export function CodeWorkspace({ children, title }: CodeWorkspaceProps) {
     <div
       ref={boxRef}
       className={cn(
-        'rounded-lg border border-border overflow-hidden bg-card',
+        'rounded-xl border border-border overflow-hidden bg-code',
         expanded ? 'flex flex-col h-full min-h-0' : 'my-6',
       )}
     >
@@ -514,10 +514,10 @@ export function CodeWorkspace({ children, title }: CodeWorkspaceProps) {
                 hidden={i !== current}
                 tabIndex={0}
                 className={cn(
-                  'min-w-0 [&>div]:my-0 [&>div>div]:border-0 [&>div>div]:rounded-none [&>div>div]:bg-transparent',
+                  'min-w-0 [&>.code-frame]:my-0 [&>.code-frame]:rounded-none [&>.code-frame]:border-0 [&>.code-frame]:bg-transparent',
                   // Pre ships its own hover copy button; the header bar has one
                   // that is always visible, so two would just compete.
-                  '[&>div>div>button]:hidden',
+                  '[&>.code-frame>button]:hidden',
                   i !== current && 'hidden',
                 )}
               >

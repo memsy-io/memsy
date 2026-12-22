@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { FlaskConical, Users } from 'lucide-react'
+import { ArrowRight, FlaskConical, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface CardProps {
@@ -53,8 +53,8 @@ export function Card({ title, icon, image, href, children }: CardProps) {
   const content = (
     <div
       className={cn(
-        'group block h-full p-6 rounded-xl border border-border bg-card transition-colors duration-200',
-        href && 'hover:border-foreground/25 hover:bg-muted/60'
+        'group relative block h-full p-5 rounded-xl border border-border bg-card transition-colors duration-200',
+        href && 'pr-12 hover:border-foreground/25'
       )}
     >
       {image ? (
@@ -72,13 +72,19 @@ export function Card({ title, icon, image, href, children }: CardProps) {
           {IconComponent}
         </div>
       )}
-      <h3 className="font-semibold text-foreground mb-2">
+      <h3 className="mb-1.5 font-medium text-foreground">
         {title}
       </h3>
       {children && (
         <div className="text-sm text-muted-foreground leading-relaxed [&>p]:m-0">
           {children}
         </div>
+      )}
+      {href && (
+        <ArrowRight
+          aria-hidden="true"
+          className="absolute top-5 right-5 size-4 text-muted-foreground transition-[translate,color] duration-200 group-hover:translate-x-0.5 group-hover:text-foreground"
+        />
       )}
     </div>
   )

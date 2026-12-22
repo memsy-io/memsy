@@ -6,7 +6,7 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { siteConfig } from '@/lib/theme-config'
-import { getPageIcon, getSectionIcon } from '@/lib/page-icons'
+import { getPageIcon } from '@/lib/page-icons'
 import { QuickLinks } from './quick-links'
 import {
   DOCS_TABS,
@@ -173,7 +173,7 @@ export function MobileSidebar({ tree, isOpen, onClose }: MobileSidebarProps) {
                   className={cn(
                     'inline-flex items-center min-h-[44px] px-3 text-sm font-medium whitespace-nowrap border-b-2 -mb-px transition-colors',
                     isActive
-                      ? 'border-[var(--accent)] text-[var(--accent)]'
+                      ? 'border-[var(--accent)] text-foreground'
                       : 'border-transparent text-muted-foreground hover:text-foreground',
                   )}
                 >
@@ -186,7 +186,7 @@ export function MobileSidebar({ tree, isOpen, onClose }: MobileSidebarProps) {
           <MobileSidebarNodes nodes={visibleNodes} pathname={pathname} onNavigate={onClose} />
 
           <div className="mt-8 pt-5 border-t border-border">
-            <QuickLinks variant="mobile" onNavigate={onClose} />
+            <QuickLinks variant="mobile" />
           </div>
         </nav>
       </div>
@@ -220,24 +220,14 @@ function MobileSidebarNode({ node, pathname, onNavigate }: MobileSidebarNodeProp
   const [isExpanded, setIsExpanded] = useState(true)
 
   if (node.type === 'separator') {
-    const name = typeof node.name === 'string' ? node.name : ''
-    const SectionIcon = getSectionIcon(name)
-    return (
-      <li className="list-none pt-4 first:pt-0">
-        <p className="flex items-center gap-2 text-sm font-semibold text-foreground mb-1.5 px-2">
-          {SectionIcon ? (
-            <SectionIcon
-              aria-hidden="true"
-              className="w-3.5 h-3.5 text-muted-foreground"
-            />
-          ) : null}
-          {node.name}
-        </p>
-      </li>
-    )
+    return <li className="list-none px-2 pt-6 pb-1.5 text-sm font-medium text-foreground first:pt-0">{node.name}</li>
   }
 
   if (node.type === 'folder') {
+    // A folder of folders is the whole tab, whose name is in the header already.
+    if (node.children.every((child) => child.type === 'folder')) {
+      return node.children.map((child, index) => <MobileSidebarNode key={index} node={child} pathname={pathname} onNavigate={onNavigate} />)
+    }
     return (
       <li className="list-none">
         <button
@@ -275,10 +265,11 @@ function MobileSidebarNode({ node, pathname, onNavigate }: MobileSidebarNodeProp
       <Link
         href={node.url}
         onClick={onNavigate}
+        aria-current={isActive ? 'page' : undefined}
         className={cn(
           'flex items-center gap-3 py-2 px-2 text-sm transition-colors rounded-md min-h-[44px]',
           isActive
-            ? 'text-[var(--accent)] font-medium bg-[var(--accent-muted)]'
+            ? 'bg-foreground/[0.07] text-foreground'
             : 'text-muted-foreground hover:text-foreground hover:bg-muted',
         )}
       >

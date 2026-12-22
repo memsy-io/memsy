@@ -110,20 +110,11 @@ In the SDKs a memory surfaces as a `SearchResult`:
 
 ## Typical flow
 
-```
-  your app                    Memsy
-  ────────                    ─────
-  build EventPayload
-          │
-          ▼
-    ingest(events) ─────────► queue + extract + embed + index
-                                            │
-                                            ▼
-                                       memory store
-                                            ▲
-                                            │
-    search("...")  ◄───── rank + return ───┘
-```
+<EventFlow />
+
+1. Your app sends events with `ingest()`, which returns at once.
+2. Memsy extracts what is worth keeping, embeds it and indexes it, in the background.
+3. `search()` ranks the memories and returns them. It never reads raw events.
 
 Events are cheap to produce; memories are created lazily. That's why `ingest()` returns immediately while `search()` reads from the processed index.
 

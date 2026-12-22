@@ -1,60 +1,18 @@
-import { cn } from '@/lib/utils'
-
 interface CalloutProps {
   children: React.ReactNode
   title?: string
 }
 
-const calloutStyles = {
-  info: {
-    container: 'bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800',
-    icon: 'text-blue-600',
-    title: 'text-blue-800 dark:text-blue-400',
-    content: 'text-blue-700 dark:text-blue-300',
-  },
-  tip: {
-    container: 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800',
-    icon: 'text-emerald-600',
-    title: 'text-emerald-800 dark:text-emerald-400',
-    content: 'text-emerald-700 dark:text-emerald-300',
-  },
-  warning: {
-    container: 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800',
-    icon: 'text-amber-600',
-    title: 'text-amber-800 dark:text-amber-400',
-    content: 'text-amber-700 dark:text-amber-300',
-  },
-  note: {
-    container: 'bg-muted/50 border-border',
-    icon: 'text-muted-foreground',
-    title: 'text-foreground',
-    content: 'text-body',
-  },
-  check: {
-    container: 'bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800',
-    icon: 'text-green-600',
-    title: 'text-green-800 dark:text-green-400',
-    content: 'text-green-700 dark:text-green-300',
-  },
-}
-
-function createCallout(type: keyof typeof calloutStyles, icon: React.ReactNode, defaultTitle: string) {
-  return function Callout({ children, title }: CalloutProps) {
-    const styles = calloutStyles[type]
+function createCallout(type: 'info' | 'tip' | 'warning' | 'note' | 'check', icon: React.ReactNode, defaultTitle: string) {
+  return function Callout({ children, title = defaultTitle }: CalloutProps) {
     return (
-      <div className={cn('my-6 rounded-lg border p-4', styles.container)}>
-        <div className="flex gap-3">
-          <div className={cn('mt-0.5 shrink-0', styles.icon)}>{icon}</div>
-          <div className="flex-1 min-w-0">
-            {(title || defaultTitle) && (
-              <p className={cn('font-semibold mb-1', styles.title)}>
-                {title || defaultTitle}
-              </p>
-            )}
-            <div className={cn('text-sm [&>p]:m-0', styles.content)}>
-              {children}
-            </div>
-          </div>
+      <div className={`callout callout-${type} my-6 flex gap-3 rounded-xl border p-4`}>
+        <div aria-hidden="true" className="callout-icon mt-0.5 shrink-0">
+          {icon}
+        </div>
+        <div className="min-w-0 flex-1">
+          {title && <p className="m-0 mb-1 leading-6 font-medium text-foreground">{title}</p>}
+          <div className="text-[0.9375rem] text-body [&_p]:leading-relaxed [&>p]:m-0 [&>p+p]:mt-3">{children}</div>
         </div>
       </div>
     )

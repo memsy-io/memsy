@@ -24,6 +24,7 @@
 
   /* Running text: calmer than headings, clearer than labels. */
   --color-body: var(--body);
+  --color-code: var(--code);
 
   --font-sans: var(--font-hanken), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -50,6 +51,8 @@
   --muted: #f3f3f4;
   --muted-foreground: #5f5f66;
   --body: #3a3a40;
+  --code: #fafafa;
+  --good: #18803a;
   --destructive: #ef4444;
   --border: rgba(0, 0, 0, 0.08);
   --input: rgba(0, 0, 0, 0.06);
@@ -60,8 +63,6 @@
   --accent-foreground: #ffffff;
   --accent-muted: rgba(255, 61, 127, 0.1);
 
-  --gradient-brand: linear-gradient(135deg, #ff3d7f 0%, #ff91ab 50%, #2f5bff 100%);
-  --gradient-brand-subtle: linear-gradient(135deg, rgba(255, 61, 127, 0.12) 0%, rgba(255, 145, 171, 0.08) 50%, rgba(47, 91, 255, 0.12) 100%);
 }
 
 /* ─── Dark mode ───────────────────────────────────────────────── */
@@ -79,6 +80,8 @@
   --muted: #1c1c1f;
   --muted-foreground: #a3a3aa;
   --body: #c9c9ce;
+  --code: #0b0b0d;
+  --good: #3ddc6d;
   --destructive: #ef4444;
   --border: rgba(255, 255, 255, 0.08);
   --input: rgba(255, 255, 255, 0.06);
@@ -88,25 +91,33 @@
   --accent-foreground: #ffffff;
   --accent-muted: rgba(255, 61, 127, 0.08);
 
-  --gradient-brand: linear-gradient(135deg, #ff3d7f 0%, #ff91ab 50%, #2f5bff 100%);
-  --gradient-brand-subtle: linear-gradient(135deg, rgba(255, 61, 127, 0.15) 0%, rgba(255, 145, 171, 0.10) 50%, rgba(47, 91, 255, 0.15) 100%);
-  --gradient-glow: radial-gradient(ellipse at top, rgba(255, 61, 127, 0.07) 0%, rgba(47, 91, 255, 0.04) 30%, transparent 60%);
-  --gradient-surface: linear-gradient(180deg, #0e0e10 0%, #050506 100%);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    /* Lets an answer open to its own height, see .accordion. */
+    interpolate-size: allow-keywords;
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(255 61 127 / 0.3);
   }
 }
 
 /* ─── Syntax highlighting (Shiki) ────────────────────────────── */
 pre {
   overflow-x: auto;
-  border-radius: 0.5rem;
+  scrollbar-width: thin;
 }
 
 pre code {
@@ -133,15 +144,23 @@ pre code span {
   color: var(--shiki-dark);
 }
 
-pre code [data-highlighted-line] {
-  background-color: rgba(0, 0, 0, 0.05);
-  display: block;
-  margin: 0 -1rem;
-  padding: 0 1rem;
+/* Tabs sit on top of their code as one piece. Text after the code stays outside. */
+.tab-panel > .code-frame:first-child {
+  margin-top: 0;
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
-.dark pre code [data-highlighted-line] {
-  background-color: rgba(255, 255, 255, 0.05);
+.tab-panel > :last-child {
+  margin-bottom: 0;
+}
+
+.tab-panel:not(:has(> .code-frame:first-child)) {
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 0.75rem 0.75rem;
+  padding: 1rem;
 }
 
 /* ─── Scrollbar ───────────────────────────────────────────────── */
@@ -161,4 +180,330 @@ pre code [data-highlighted-line] {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(128, 128, 136, 0.6);
+}
+
+/* Menus show their scrollbar only to someone who is there. */
+.quiet-scroll {
+  scrollbar-width: none;
+  mask: linear-gradient(transparent, #000 2rem calc(100% - 3rem), transparent);
+}
+
+/* ─── The logo's colours ──────────────────────────────────────── */
+/* A hairline around something Memsy has remembered. */
+.spectrum-edge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(100deg, #ff3d7f, #ff7233 25%, #ffd66b 45%, #27c93f 68%, #2f5bff);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* ─── The marker that slides to the current item ──────────────── */
+@supports (anchor-name: --on) and (anchor-scope: --on) {
+  .slider {
+    position: relative;
+    anchor-scope: --on;
+  }
+
+  .slider [aria-current='page'],
+  .slider > [aria-selected='true'] {
+    anchor-name: --on;
+  }
+
+  .slider:has([aria-current='page'], [aria-selected='true'])::before {
+    content: '';
+    position: absolute;
+    position-anchor: --on;
+    top: anchor(top);
+    right: anchor(right);
+    bottom: anchor(bottom);
+    left: anchor(left);
+    pointer-events: none;
+    transition: inset 320ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .slider-pill::before {
+    border-radius: 0.5rem;
+    background: color-mix(in oklab, var(--foreground) 7%, transparent);
+  }
+
+  .slider-line::before {
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .toc [data-first] {
+    anchor-name: --toc-first;
+  }
+
+  .toc [data-last] {
+    anchor-name: --toc-last;
+  }
+
+  /* Both names can be on one item, and only the last declaration would count. */
+  .toc [data-first][data-last] {
+    anchor-name: --toc-first, --toc-last;
+  }
+
+  .toc:has([data-first])::before {
+    content: '';
+    position: absolute;
+    left: -1.5px;
+    width: 2px;
+    top: anchor(--toc-first top);
+    bottom: anchor(--toc-last bottom);
+    border-radius: 2px;
+    background: linear-gradient(#ff3d7f, #ff7233);
+    transition: top 320ms cubic-bezier(0.23, 1, 0.32, 1), bottom 320ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+
+@supports not ((anchor-name: --on) and (anchor-scope: --on)) {
+  .slider-line [aria-current='page'],
+  .slider-line > [aria-selected='true'] {
+    box-shadow: inset 0 -2px var(--accent);
+  }
+
+  .slider-pill [aria-current='page'] {
+    background: color-mix(in oklab, var(--foreground) 7%, transparent);
+  }
+}
+
+/* ─── Steps ───────────────────────────────────────────────────── */
+.steps {
+  counter-reset: step;
+}
+
+/* Reading down a guide goes through the logo's colours, one per step. */
+.step {
+  counter-increment: step;
+  --from: #ff3d7f;
+  --to: #ff7233;
+}
+.step:nth-child(5n + 2) {
+  --from: #ff7233;
+  --to: #f5b83d;
+}
+.step:nth-child(5n + 3) {
+  --from: #f5b83d;
+  --to: #3fbf3a;
+}
+.step:nth-child(5n + 4) {
+  --from: #3fbf3a;
+  --to: #3b6dff;
+}
+.step:nth-child(5n + 5) {
+  --from: #3b6dff;
+  --to: #ff3d7f;
+}
+
+.step::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--from);
+  background: color-mix(in oklab, var(--from) 14%, var(--background));
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(1rem - 1px);
+  top: 2rem;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(var(--from), var(--to));
+  transform-origin: top;
+}
+
+/* ─── Notes ───────────────────────────────────────────────────── */
+.callout {
+  --tone: #77777f;
+  border-color: color-mix(in oklab, var(--tone) 28%, transparent);
+  background: color-mix(in oklab, var(--tone) 7%, transparent);
+}
+.callout-icon {
+  color: var(--tone);
+}
+.callout-info {
+  --tone: #2f5bff;
+}
+.callout-tip,
+.callout-check {
+  --tone: #18803a;
+}
+.callout-warning {
+  --tone: #b45309;
+}
+.dark .callout {
+  --tone: #a3a3aa;
+}
+.dark .callout-info {
+  --tone: #7d95ff;
+}
+.dark .callout-tip,
+.dark .callout-check {
+  --tone: #3ddc6d;
+}
+.dark .callout-warning {
+  --tone: #ffb84d;
+}
+
+/* ─── Home page ───────────────────────────────────────────────── */
+/* While the example plays, the lines that are running stand out. */
+.walkthrough .line {
+  transition: opacity 500ms ease;
+}
+.walkthrough[data-step='mia'] .line:not([data-part='mia']),
+.walkthrough[data-step='owen'] .line:not([data-part='owen']),
+.walkthrough[data-step='ask'] .line:not([data-part='ask']) {
+  opacity: 0.55;
+}
+
+/* The words an answer or a memory was made from. */
+.start-mark {
+  background: linear-gradient(transparent 62%, rgb(255 61 127 / 0.38) 0) no-repeat 0 0 / 100% 100%;
+}
+
+.start-light {
+  stroke-dasharray: 0 0.09 0.13 3;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+/* ─── Motion ──────────────────────────────────────────────────── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .enter {
+    animation: enter 380ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .search-dialog[open],
+  .menu:popover-open {
+    animation: pop 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .search-dialog::backdrop {
+    animation: enter 200ms ease;
+  }
+
+  .accordion::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 300ms cubic-bezier(0.23, 1, 0.32, 1), content-visibility 300ms allow-discrete;
+  }
+  .accordion[open]::details-content {
+    height: auto;
+  }
+
+  .start-card:hover .start-light,
+  .start-card:focus-visible .start-light {
+    opacity: 1;
+    animation: travel 1.4s linear infinite;
+  }
+
+  .start-card .start-mark {
+    transition: background-size 700ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .start-card:hover .start-mark {
+    animation: mark 700ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  /* The line beside the steps fills as the reader gets there. */
+  @supports (animation-timeline: view()) {
+    .figure .thread {
+      stroke-dasharray: 1 1;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 34%;
+    }
+    .figure .thread-1 {
+      animation-range: cover 24% cover 42%;
+    }
+    .figure .thread-2 {
+      animation-range: cover 34% cover 50%;
+    }
+    .step:not(:last-child)::after {
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry-crossing 0% exit-crossing 0%;
+    }
+    .step::before {
+      animation: reach linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 45%;
+    }
+  }
+}
+
+.search-dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(3px);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes travel {
+  to {
+    stroke-dashoffset: -1.3;
+  }
+}
+
+@keyframes mark {
+  from {
+    background-size: 0 100%;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes grow {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes reach {
+  from {
+    border-color: var(--border);
+    background: var(--background);
+    color: var(--muted-foreground);
+  }
 }

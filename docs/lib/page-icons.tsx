@@ -2,7 +2,6 @@ import type { ComponentType, SVGProps } from 'react'
 import {
   AlertCircle,
   AlertTriangle,
-  Bookmark,
   BookOpen,
   Box,
   ChefHat,
@@ -15,21 +14,19 @@ import {
   Globe,
   HelpCircle,
   KeyRound,
-  Lightbulb,
-  type LucideIcon,
+  Layers,
   MessageCircle,
   MessageSquare,
   Network,
   Package,
   Plug,
-  Puzzle,
   Rocket,
   RotateCw,
   Search,
   Server,
   Share2,
+  SlidersHorizontal,
   ShieldCheck,
-  Sparkles,
   Upload,
   UserPlus,
   Users,
@@ -181,24 +178,15 @@ const PAGE_ICONS: Record<string, IconComponent> = {
   // API Reference
   'memsy-client': Code,
   'async-memsy-client': Code2,
+  'control-client': SlidersHorizontal,
+  resources: Layers,
   models: Box,
   exceptions: AlertTriangle,
+  errors: AlertTriangle,
 
   // Reference
   security: ShieldCheck,
   faq: HelpCircle,
-}
-
-/** Section-separator labels mapped to a lucide icon. */
-const SECTION_ICONS: Record<string, LucideIcon> = {
-  'Getting Started': Sparkles,
-  Concepts: Lightbulb,
-  Guides: BookOpen,
-  Integrations: Plug,
-  Plugins: Puzzle,
-  Cookbooks: ChefHat,
-  'API Reference': Code,
-  Reference: Bookmark,
 }
 
 /**
@@ -207,10 +195,6 @@ const SECTION_ICONS: Record<string, LucideIcon> = {
  */
 export function getPageIcon(url: string): IconComponent {
   const slug = url.replace(/^\/docs\/?/, '')
-  return PAGE_ICONS[slug] ?? BookOpen
-}
-
-/** Lookup a separator icon by label. Returns `null` if unmapped. */
-export function getSectionIcon(name: string): LucideIcon | null {
-  return SECTION_ICONS[name] ?? null
+  // The Python and Node references share their page names.
+  return PAGE_ICONS[slug] ?? PAGE_ICONS[slug.split('/').at(-1)!] ?? BookOpen
 }

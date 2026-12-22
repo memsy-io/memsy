@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useMemo } from 'react'
 import { cn } from '@/lib/utils'
-import { getPageIcon, getSectionIcon } from '@/lib/page-icons'
+import { getPageIcon } from '@/lib/page-icons'
 import { QuickLinks } from './quick-links'
 import {
   activeTabForPath,
@@ -26,12 +26,15 @@ export function DocsSidebar({ tree }: DocsSidebarProps) {
     [tree, activeTab],
   )
 
+  // The home page lists every page itself, and has better uses for the width.
+  if (pathname === '/docs') return null
+
   return (
-    <aside className="hidden lg:block w-64 shrink-0">
-      <nav className="sticky top-36 max-h-[calc(100vh-10rem)] overflow-y-auto pb-10 pr-4">
+    <aside className="hidden w-60 shrink-0 lg:block">
+      <nav aria-label="Pages" className="quiet-scroll sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto pt-10 pr-3 pb-16">
         <SidebarNodes nodes={visibleNodes} pathname={pathname} level={0} />
 
-        <div className="mt-8 pt-5 border-t border-border">
+        <div className="mt-8 border-t border-border pt-5">
           <QuickLinks variant="desktop" />
         </div>
       </nav>
@@ -47,7 +50,7 @@ interface SidebarNodesProps {
 
 function SidebarNodes({ nodes, pathname, level }: SidebarNodesProps) {
   return (
-    <ul className="space-y-1">
+    <ul className="slider slider-pill">
       {nodes.map((node, index) => (
         <SidebarNode key={index} node={node} pathname={pathname} level={level} />
       ))}
@@ -63,31 +66,21 @@ interface SidebarNodeProps {
 
 function SidebarNode({ node, pathname, level }: SidebarNodeProps) {
   if (node.type === 'separator') {
-    const name = typeof node.name === 'string' ? node.name : ''
-    const SectionIcon = getSectionIcon(name)
     return (
-      <li className="list-none pt-4 first:pt-0">
-        <p className="flex items-center gap-2 text-sm font-semibold text-foreground mb-1.5">
-          {SectionIcon ? (
-            <SectionIcon
-              aria-hidden="true"
-              className="w-3.5 h-3.5 text-muted-foreground"
-            />
-          ) : null}
-          {node.name}
-        </p>
-      </li>
+      <li className="list-none px-2.5 pt-7 pb-2 text-sm font-medium text-foreground first:pt-0">{node.name}</li>
     )
   }
 
   if (node.type === 'folder') {
+    // A folder of folders is the whole tab, whose name is in the header already.
+    if (node.children.every((child) => child.type === 'folder')) {
+      return node.children.map((child, index) => <SidebarNode key={index} node={child} pathname={pathname} level={level} />)
+    }
     return (
       <li className="list-none">
-        <span className="block py-1 text-sm font-medium text-muted-foreground">
-          {node.name}
-        </span>
+        <span className="block px-2.5 pt-7 pb-2 text-sm font-medium text-foreground">{node.name}</span>
         {node.children && (
-          <ul className="ml-3 mt-1 space-y-0.5 border-l border-border pl-3">
+          <ul>
             {node.children.map((child, index) => (
               <SidebarNode key={index} node={child} pathname={pathname} level={level + 1} />
             ))}
@@ -104,18 +97,17 @@ function SidebarNode({ node, pathname, level }: SidebarNodeProps) {
     <li className="list-none">
       <Link
         href={node.url}
+        aria-current={isActive ? 'page' : undefined}
         className={cn(
-          'flex items-center gap-2 py-1 px-2 text-sm transition-colors rounded-md',
-          isActive
-            ? 'text-[var(--accent)] font-medium bg-[var(--accent-muted)]'
-            : 'text-muted-foreground hover:text-foreground',
+          'flex min-h-8 items-center gap-2.5 rounded-lg px-2.5 py-1 text-sm transition-colors',
+          isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
         )}
       >
         <PageIcon
           aria-hidden="true"
           className={cn(
-            'w-3.5 h-3.5 shrink-0',
-            isActive ? 'text-[var(--accent)]' : 'text-muted-foreground',
+            'size-4 shrink-0 transition-colors',
+            isActive ? 'text-[var(--accent)]' : 'text-muted-foreground/70',
           )}
         />
         <span>{node.name}</span>
