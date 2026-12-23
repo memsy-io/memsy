@@ -341,7 +341,7 @@ A per-project config at `<project>/.memsy/config.json` overrides the per-user on
 | Variable | Default | Purpose |
 |---|---|---|
 | `MEMSY_API_KEY` | — | API key. Synthesizes a `default` profile if no config file exists. |
-| `MEMSY_BASE_URL` | `https://api.memsy.io/v1` | Memsy hot-path API. Override for staging/self-hosted. |
+| `MEMSY_BASE_URL` | `https://api.memsy.io/v1` | Memsy hot-path API. Override for staging. |
 | `MEMSY_PROFILE` | `default` | Which named profile to activate at startup. |
 | `MEMSY_ACTOR_ID` | *(see Identity model)* | Pin the actor identity for ingest. **Highest precedence** — overrides any `actor_id` set in `~/.memsy/config.json`. Per-host: set differently in each host's MCP config to give each host a distinct identity (e.g. `claude-code` vs `cursor`). |
 | `MEMSY_DEFAULT_ROLE_IDS` | — | Comma-separated role IDs applied as default filters. |
@@ -407,7 +407,7 @@ API key is missing, malformed, or revoked. Check:
 
 ### "MemsyAPIError 404"
 
-Wrong `base_url`. Production hot-path is `https://api.memsy.io/v1` — the `/v1` suffix is required. The server defaults to this; only override if you're on staging/self-hosted.
+Wrong `base_url`. Production hot-path is `https://api.memsy.io/v1` — the `/v1` suffix is required. The server defaults to this; only override if you're on staging.
 
 ### `memsy_search` returns `count: 0` but memories exist
 
