@@ -13,7 +13,7 @@ description: Answers to questions we hear most often.
   </Accordion>
 
   <Accordion title="What happens if an event fails to process?">
-    It shows up in `status().failed_ids` (Python) / `status().failedIds` (Node). Common causes are a file that couldn't be read, an error while saving the memories, or processing that got stuck. Re-ingest if appropriate. Memsy ignores the same content from the same actor and session if it's sent again within about a minute, so wait briefly before re-sending it.
+    It shows up in `status().failed_ids` (Python) / `status().failedIds` (Node). Typical causes: LLM extraction errors after retries, content filtering, or quarantined resources. Re-ingest if appropriate — the SDKs de-duplicate by content hash in a short rolling window.
   </Accordion>
 
   <Accordion title="My product has its own users. Which API key should my backend use?">
