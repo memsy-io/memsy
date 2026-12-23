@@ -102,7 +102,7 @@ MEMSY_API_KEY=msy_...
 | Variable | Effect |
 |---|---|
 | `MEMSY_API_KEY` | **Required** (unless saved in `~/.memsy/config.json` or `~/.hermes/memsy.json`). Your `msy_...` key |
-| `MEMSY_BASE_URL` | Override the API URL (self-hosted installations) |
+| `MEMSY_BASE_URL` | Override the API URL. Default: `https://api.memsy.io/v1` |
 | `MEMSY_ACTOR_ID` | Pin a stable actor ID across machines |
 | `MEMSY_PROFILE` | Select a named profile from `~/.memsy/config.json` (also changes the derived `actor_id`) |
 | `MEMSY_DEFAULT_ROLE_IDS` | Comma-separated default role IDs — search filters + single-default ingest attribution |
