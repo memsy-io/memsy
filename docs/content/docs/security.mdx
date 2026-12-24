@@ -10,7 +10,7 @@ This page describes how Memsy handles your data today: the security controls in 
 ### Encryption
 
 - **In transit.** All connections to the Memsy API use HTTPS with TLS 1.2 or higher.
-- **At rest.** The Postgres database and the object storage that holds memory vectors, backups, and uploaded files are encrypted with AWS KMS keys that Memsy manages and rotates. Object storage refuses unencrypted writes.
+- **At rest.** All data Memsy stores is encrypted, including memories, uploaded files, and backups.
 - **Connector credentials.** OAuth tokens and S3 access keys for connectors are additionally encrypted inside the database, with a separate derived key per connection owner.
 
 ### Organization isolation
