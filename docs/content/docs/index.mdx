@@ -16,12 +16,12 @@ description: Long-term memory for AI agents, shared across the roles, teams and 
             EventPayload(
                 actor_id="mia", role_id="role_support",
                 session_id="chat_1", kind="user_message",
-                content="Refunds over $500 need a manager.",
+                content="Refunds over $500 are approved by a manager.",
             ),
             EventPayload(
                 actor_id="owen", role_id="role_support",
                 session_id="chat_2", kind="user_message",
-                content="A manager signs off refunds over $500.",
+                content="Get refunds over $500 approved by a manager.",
             ),
         ])
         ```
@@ -32,12 +32,12 @@ description: Long-term memory for AI agents, shared across the roles, teams and 
           {
             actorId: 'mia', roleId: 'role_support',
             sessionId: 'chat_1', kind: 'user_message',
-            content: 'Refunds over $500 need a manager.',
+            content: 'Refunds over $500 are approved by a manager.',
           },
           {
             actorId: 'owen', roleId: 'role_support',
             sessionId: 'chat_2', kind: 'user_message',
-            content: 'A manager signs off refunds over $500.',
+            content: 'Get refunds over $500 approved by a manager.',
           },
         ]);
         ```
@@ -49,10 +49,10 @@ description: Long-term memory for AI agents, shared across the roles, teams and 
           -H "Content-Type: application/json" -d '{"events": [
           {"actor_id": "mia", "role_id": "role_support",
            "session_id": "chat_1", "kind": "user_message",
-           "content": "Refunds over $500 need a manager."},
+           "content": "Refunds over $500 are approved by a manager."},
           {"actor_id": "owen", "role_id": "role_support",
            "session_id": "chat_2", "kind": "user_message",
-           "content": "A manager signs off refunds over $500."}
+           "content": "Get refunds over $500 approved by a manager."}
         ]}'
         ```
       </Tab>
@@ -73,7 +73,7 @@ description: Long-term memory for AI agents, shared across the roles, teams and 
         for memory in found.results:
             print(memory.content)
 
-        # Refunds over $500 need a manager's approval.
+        # Refunds over $500 must be approved by a manager.
         ```
       </Tab>
       <Tab title="Node">
@@ -87,7 +87,7 @@ description: Long-term memory for AI agents, shared across the roles, teams and 
           console.log(memory.content);
         }
 
-        // Refunds over $500 need a manager's approval.
+        // Refunds over $500 must be approved by a manager.
         ```
       </Tab>
       <Tab title="cURL">
@@ -100,7 +100,7 @@ description: Long-term memory for AI agents, shared across the roles, teams and 
           "role_ids": ["role_support"]
         }'
 
-        # Refunds over $500 need a manager's approval.
+        # Refunds over $500 must be approved by a manager.
         ```
       </Tab>
     </Tabs>
@@ -118,7 +118,7 @@ description: Long-term memory for AI agents, shared across the roles, teams and 
     <StartCard title="Memory from your team's tools" href="/docs/connectors" art="tools">
       Connect Slack, Notion, Google Drive, GitHub, OneDrive or S3 from the console, without code.
     </StartCard>
-    <StartCard title="Nothing yet, just looking" href="/docs/studio" art="studio">
+    <StartCard title="Try Memsy Studio" href="/docs/studio" art="studio">
       Paste text or drop a file into Memsy Studio and see what it remembers.
     </StartCard>
   </StartCards>

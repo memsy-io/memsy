@@ -13,6 +13,8 @@ import {
   activeTabForPath,
   classifyTree,
   filterTreeByTab,
+  highlightedTab,
+  menuLabel,
 } from '@/lib/docs-tabs'
 import type { Root, Node } from 'fumadocs-core/page-tree'
 
@@ -37,6 +39,7 @@ export function MobileSidebar({ tree, isOpen, onClose }: MobileSidebarProps) {
 
   const classification = useMemo(() => classifyTree(tree), [tree])
   const activeTab = activeTabForPath(classification, pathname)
+  const highlighted = highlightedTab(classification, pathname)
   const visibleNodes = useMemo(
     () => filterTreeByTab(tree, activeTab),
     [tree, activeTab],
@@ -143,9 +146,8 @@ export function MobileSidebar({ tree, isOpen, onClose }: MobileSidebarProps) {
       >
         {/* Header */}
         <div className="flex items-center justify-between h-16 px-4 border-b border-border">
-          <Link href="/" className="flex items-center gap-2.5 min-h-[44px]" onClick={onClose}>
-            <Image src={siteConfig.logo.src} alt={siteConfig.logo.alt} width={siteConfig.logo.width} height={siteConfig.logo.height} />
-            <span className="font-medium text-lg">Docs</span>
+          <Link href="/docs" aria-label="Memsy docs home" className="flex min-h-[44px] items-center" onClick={onClose}>
+            <Image src={siteConfig.logo.src} alt="" width={siteConfig.logo.width} height={siteConfig.logo.height} />
           </Link>
           <button
             onClick={onClose}
@@ -163,7 +165,7 @@ export function MobileSidebar({ tree, isOpen, onClose }: MobileSidebarProps) {
           {/* Section tabs */}
           <div className="mb-4 flex gap-1 border-b border-border -mx-1 px-1">
             {DOCS_TABS.map((tab) => {
-              const isActive = activeTab === tab.id
+              const isActive = highlighted === tab.id
               return (
                 <Link
                   key={tab.id}
@@ -280,7 +282,7 @@ function MobileSidebarNode({ node, pathname, onNavigate }: MobileSidebarNodeProp
             isActive ? 'text-[var(--accent)]' : 'text-muted-foreground',
           )}
         />
-        <span>{node.name}</span>
+        <span>{menuLabel(node)}</span>
       </Link>
     </li>
   )

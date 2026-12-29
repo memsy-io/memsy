@@ -7,9 +7,11 @@ import {
   DOCS_TABS,
   classifyTree,
   filterTreeByTab,
+  highlightedTab,
+  menuLabel,
   tabForSeparator,
 } from '@/lib/docs-tabs'
-import type { Node, Root } from 'fumadocs-core/page-tree'
+import type { Item, Node, Root } from 'fumadocs-core/page-tree'
 
 const CONTENT = path.resolve(__dirname, '../content/docs')
 
@@ -149,6 +151,21 @@ describe('tab links', () => {
   })
 })
 
+describe('the home page', () => {
+  it('belongs to the logo: no tab opens it, and none is marked while on it', () => {
+    expect(DOCS_TABS.map((tab) => tab.defaultUrl)).not.toContain('/docs')
+
+    const pages = classifyTree(tree([page('/docs'), page('/docs/quickstart')]))
+    expect(highlightedTab(pages, '/docs')).toBeUndefined()
+    expect(highlightedTab(pages, '/docs/quickstart')).toBe('guides')
+  })
+
+  it('is called Home in the menu, whatever its title is', () => {
+    expect(menuLabel({ type: 'page', name: 'Memsy Docs', url: '/docs' } as Item)).toBe('Home')
+    expect(menuLabel({ type: 'page', name: 'Quickstart', url: '/docs/quickstart' } as Item)).toBe('Quickstart')
+  })
+})
+
 /** A minimal page tree, to pin the classifier's behaviour independently. */
 function tree(children: Node[]): Root {
   return { name: 'docs', children } as Root
@@ -178,11 +195,11 @@ describe('classifyTree', () => {
   })
 
   /**
-   * The guides tab contains a separator literally named "Guides". If a
-   * separator counted as a tab boundary whenever its name matched a tab label,
-   * that heading would vanish and everything under it would be misfiled.
+   * The first tab contains a separator named "Guides", which is also the tab's
+   * id. If that counted as a tab boundary, the heading would vanish and
+   * everything under it would be misfiled.
    */
-  it('treats a section separator that shares a tab label as a heading', () => {
+  it('treats the "Guides" separator as a heading inside its tab', () => {
     expect(tabForSeparator('Guides')).toBeUndefined()
     expect(tabForSeparator('Cookbooks')).toBe('cookbooks')
 

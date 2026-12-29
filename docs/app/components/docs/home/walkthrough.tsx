@@ -6,10 +6,10 @@ import { cn } from '@/lib/utils'
 
 /** The people in the sample, saying what the code below them sends. */
 export const STORY = {
-  mia: 'Refunds over $500 need a manager.',
-  owen: 'A manager signs off refunds over $500.',
+  mia: 'Refunds over $500 are approved by a manager.',
+  owen: 'Get refunds over $500 approved by a manager.',
   jules: 'Can I refund $640?',
-  memory: 'Refunds over $500 need a manager\u2019s approval.',
+  memory: 'Refunds over $500 must be approved by a manager.',
 }
 
 /** What is happening. In even stages someone speaks, in odd ones Memsy or the app has reacted. */
@@ -19,9 +19,9 @@ const LAST: Stage = 5
 const LASTS = [1700, 2300, 1900, 3200, 1900, 7000]
 
 const STEPS = [
-  { title: 'People tell your app things', from: 0 },
-  { title: 'Memsy remembers it', from: 1 },
-  { title: 'Your app knows it for everyone', from: 4 },
+  { title: 'People tell your app things', from: 0, column: 'lg:col-start-1' },
+  { title: 'Memsy remembers it', from: 1, column: 'lg:col-start-3' },
+  { title: 'Your app knows it for everyone', from: 4, column: 'lg:col-start-5' },
 ] as const
 /** The step that is happening in each stage, and the part of the code that does it. */
 const STEP_OF = [0, 1, 0, 1, 2, 2]
@@ -97,18 +97,12 @@ export function Walkthrough({ children }: { children: React.ReactNode }) {
         </button>
       </div>
 
-      <ol ref={story} className="mt-5 grid lg:grid-cols-[minmax(0,1fr)_2.75rem_minmax(0,1fr)_2.75rem_minmax(0,1fr)]">
-        {STEPS.map(({ title, from }, i) => (
+      <ol ref={story} className="mt-7 grid lg:grid-cols-[minmax(0,1fr)_2.75rem_minmax(0,1fr)_2.75rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+        {STEPS.map(({ title, from, column }, i) => (
           <Fragment key={title}>
-            {i > 0 && <Way on={stage >= from} />}
-            <li
-              className={cn(
-                'flex min-w-0 flex-col rounded-2xl bg-card p-5 transition-shadow duration-500 lg:p-6',
-                step === i
-                  ? 'shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--foreground)_38%,transparent)]'
-                  : 'shadow-[inset_0_0_0_1px_var(--border)]',
-              )}
-            >
+            {i > 0 && <Way on={stage >= from} className={i === 1 ? 'lg:col-start-2' : 'lg:col-start-4'} />}
+            {/* The headings share one row and the boxes the next, however long a heading gets. */}
+            <li className={cn('grid min-w-0 gap-y-3.5 lg:row-span-2 lg:row-start-1 lg:grid-rows-subgrid', column)}>
               <h3 className="flex items-center gap-3 text-lg leading-snug font-medium tracking-[-0.015em]">
                 <span
                   aria-hidden="true"
@@ -121,7 +115,14 @@ export function Walkthrough({ children }: { children: React.ReactNode }) {
                 </span>
                 {title}
               </h3>
-              <div className="mt-5 flex grow flex-col gap-4">
+              <div
+                className={cn(
+                  'flex min-w-0 flex-col gap-4 rounded-2xl bg-card p-5 transition-shadow duration-500 lg:p-6',
+                  step === i
+                    ? 'shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--foreground)_38%,transparent)]'
+                    : 'shadow-[inset_0_0_0_1px_var(--border)]',
+                )}
+              >
                 {i === 0 && (
                   <>
                     <Says who={MIA} on={stage >= 0}>{STORY.mia}</Says>
@@ -143,15 +144,15 @@ export function Walkthrough({ children }: { children: React.ReactNode }) {
         ))}
       </ol>
 
-      <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-10 lg:mt-14 lg:grid-cols-2">{calls}</div>
+      <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-10 lg:mt-14 lg:grid-cols-2 lg:gap-y-0">{calls}</div>
     </div>
   )
 }
 
-/** One call to Memsy: when to make it, in words, and then the code. */
+/** One call to Memsy: when to make it, in words, and then the code. Side by side, each part lines up with its neighbour's. */
 export function Call({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="min-w-0 [&>p]:mt-1.5 [&>p]:mb-4">
+    <section className="call min-w-0 lg:row-span-3 lg:grid lg:grid-rows-subgrid [&>p]:mt-1.5 [&>p]:mb-4">
       <h3 className="text-xl font-medium tracking-[-0.02em]">{title}</h3>
       {children}
     </section>
@@ -258,9 +259,9 @@ function Note({ on, hidden, children }: { on: boolean; hidden?: boolean; childre
 }
 
 /** The way from one step to the next: across on wide screens, down on narrow ones. */
-function Way({ on }: { on: boolean }) {
+function Way({ on, className }: { on: boolean; className: string }) {
   return (
-    <li aria-hidden="true" className="grid h-9 place-items-center text-muted-foreground lg:h-auto">
+    <li aria-hidden="true" className={cn('grid h-12 place-items-center text-muted-foreground lg:row-start-2 lg:h-auto', className)}>
       <svg
         viewBox="0 0 24 24"
         className={cn('size-5 rotate-90 transition-opacity duration-500 lg:rotate-0', !on && 'opacity-30')}

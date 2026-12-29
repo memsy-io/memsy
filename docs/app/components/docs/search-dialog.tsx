@@ -3,6 +3,7 @@
 import { useDocsSearch } from 'fumadocs-core/search/client'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { X } from 'lucide-react'
 import { getPageIcon } from '@/lib/page-icons'
 import { cn, plainText } from '@/lib/utils'
 
@@ -103,7 +104,8 @@ function SearchDialog({ onClose }: SearchDialogProps) {
   )
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (urls.length === 0) return
+    // On the close button, Enter closes.
+    if (urls.length === 0 || e.target instanceof HTMLButtonElement) return
     if (e.key === 'ArrowDown') setSelectedIndex((prev) => (prev + 1) % urls.length)
     else if (e.key === 'ArrowUp') setSelectedIndex((prev) => (prev - 1 + urls.length) % urls.length)
     else if (e.key === 'Enter' && urls[selectedIndex]) handleSelect(urls[selectedIndex])
@@ -140,7 +142,7 @@ function SearchDialog({ onClose }: SearchDialogProps) {
       className="search-dialog mx-auto mt-[12vh] mb-auto w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-2xl border border-border bg-popover p-0 text-popover-foreground shadow-2xl"
     >
           {/* Search input */}
-          <div className="flex items-center gap-3 px-4 border-b border-border">
+          <div className="flex items-center gap-3 border-b border-border pr-1.5 pl-4">
             <SearchIcon className="w-5 h-5 text-muted-foreground shrink-0" aria-hidden="true" />
             <input
               type="text"
@@ -152,10 +154,18 @@ function SearchDialog({ onClose }: SearchDialogProps) {
               placeholder="Search the docs"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="flex-1 py-4 bg-transparent text-foreground placeholder:text-muted-foreground text-base border-none outline-none focus:outline-none focus:ring-0 focus:border-none"
+              className="min-w-0 flex-1 py-4 bg-transparent text-foreground placeholder:text-muted-foreground text-base border-none outline-none focus:outline-none focus:ring-0 focus:border-none"
               style={{ outline: 'none', boxShadow: 'none' }}
               autoFocus
             />
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              aria-label="Close search"
+              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
+            >
+              <X aria-hidden="true" className="size-5" />
+            </button>
           </div>
 
           {/* Results */}

@@ -8,6 +8,15 @@ description: Answers to questions we hear most often.
     You send events to Memsy over HTTPS. Memsy processes them (extraction, embedding, indexing, search ranking) using managed model providers. Memsy does not use your data to train models. Your events and memories are isolated per organization and never shared across tenants. See [Security and Data Handling](/docs/security) for what's encrypted, redacted, and sent by each integration.
   </Accordion>
 
+  <Accordion title="Why does my search return nothing?">
+    Most often one of these:
+
+    - **The memory isn't ready yet.** Processing usually takes a few seconds. [Wait for it](/docs/async-processing) in scripts and tests.
+    - **A different `actor_id`.** A search with an `actor_id` returns that actor's own memories, not anyone else's.
+    - **Shared memory without the ids.** Send `role_ids` and `team_ids` to get what a role or team has learned. See [Shared Memory](/docs/shared-memory).
+    - **A high `threshold`.** Start at `0.0`. See [threshold](/docs/searching-memory#threshold).
+  </Accordion>
+
   <Accordion title="Do I need to run anything locally?">
     No. The SDK is a thin HTTP client. All extraction, embedding, and retrieval happen on the Memsy platform.
   </Accordion>

@@ -10,6 +10,7 @@ import {
   activeTabForPath,
   classifyTree,
   filterTreeByTab,
+  menuLabel,
 } from '@/lib/docs-tabs'
 import type { Node, Root } from 'fumadocs-core/page-tree'
 
@@ -110,7 +111,7 @@ function SidebarNode({ node, pathname, level }: SidebarNodeProps) {
             isActive ? 'text-[var(--accent)]' : 'text-muted-foreground/70',
           )}
         />
-        <span>{node.name}</span>
+        <span>{menuLabel(node)}</span>
       </Link>
     </li>
   )

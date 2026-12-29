@@ -39,16 +39,15 @@ export function DocsHeader({ tree }: DocsHeaderProps) {
                 </svg>
               </button>
 
-              <Link href="/" className="flex shrink-0 items-center gap-2.5 min-h-[44px]">
+              <Link href="/docs" aria-label="Memsy docs home" className="flex min-h-[44px] shrink-0 items-center">
                 <Image
                   src={siteConfig.logo.src}
-                  alt={siteConfig.logo.alt}
+                  alt=""
                   width={siteConfig.logo.width}
                   height={siteConfig.logo.height}
                   className="shrink-0"
                   priority
                 />
-                <span className="font-medium text-lg hidden sm:inline">Docs</span>
               </Link>
 
               <DocsTabs tree={tree} />

@@ -25,7 +25,14 @@ export function InstallCommand() {
           {name}
         </button>
       ))}
-      <code className="min-w-0 truncate pl-2 text-[0.8125rem] text-body">{COMMANDS[language]}</code>
+      {/* Both commands take the same place, so the box is as wide as the longer one and never moves. */}
+      <span className="grid min-w-0 pl-2 [&>*]:col-start-1 [&>*]:row-start-1">
+        {(Object.keys(COMMANDS) as Array<keyof typeof COMMANDS>).map((name) => (
+          <code key={name} className={cn('truncate text-[0.8125rem] text-body', name !== language && 'invisible')}>
+            {COMMANDS[name]}
+          </code>
+        ))}
+      </span>
       <CopyButton text={() => COMMANDS[language]} label="Copy the install command" className="rounded-full" />
     </div>
   )

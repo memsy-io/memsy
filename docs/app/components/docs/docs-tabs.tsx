@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   DOCS_TABS,
-  activeTabForPath,
   classifyTree,
+  highlightedTab,
 } from '@/lib/docs-tabs'
 import type { Root } from 'fumadocs-core/page-tree'
 import { useMemo } from 'react'
@@ -19,7 +19,7 @@ interface DocsTabsProps {
 export function DocsTabs({ tree }: DocsTabsProps) {
   const pathname = usePathname()
   const classification = useMemo(() => classifyTree(tree), [tree])
-  const active = activeTabForPath(classification, pathname)
+  const active = highlightedTab(classification, pathname)
 
   return (
     <nav aria-label="Documentation sections" className="hidden self-stretch lg:block">

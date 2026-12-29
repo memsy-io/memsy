@@ -57,13 +57,15 @@ Usually within a few seconds, but there's no guarantee. If your UX depends on me
 
     result = client.ingest(events)
 
-    status = client.status(event_ids=result.event_ids)
-    while status.pending_ids:
-        time.sleep(1.0)
+    for _ in range(60):  # a minute at most
         status = client.status(event_ids=result.event_ids)
+        if not status.pending_ids:
+            break
+        time.sleep(1)
 
     print("done:", status.completed_ids)
     print("failed:", status.failed_ids)
+    print("still processing:", status.pending_ids)
     ```
   </Tab>
   <Tab title="Node">
@@ -71,13 +73,14 @@ Usually within a few seconds, but there's no guarantee. If your UX depends on me
     const result = await client.ingest(events);
 
     let status = await client.status(result.eventIds);
-    while (status.pendingIds.length > 0) {
+    for (let i = 0; i < 60 && status.pendingIds.length > 0; i++) { // a minute at most
       await new Promise((r) => setTimeout(r, 1000));
       status = await client.status(result.eventIds);
     }
 
     console.log('done:', status.completedIds);
     console.log('failed:', status.failedIds);
+    console.log('still processing:', status.pendingIds);
     ```
   </Tab>
   <Tab title="cURL">
@@ -88,7 +91,8 @@ Usually within a few seconds, but there's no guarantee. If your UX depends on me
       -H "Content-Type: application/json" \
       -d @events.json
 
-    # Then poll status with the returned event_ids
+    # Then ask for the status of the returned event_ids, until "pending_ids"
+    # is empty or a minute has passed. "failed_ids" will not become memories.
     curl -X POST "$MEMSY_BASE_URL/status" \
       -H "Authorization: Bearer $MEMSY_API_KEY" \
       -H "Content-Type: application/json" \

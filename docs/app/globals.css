@@ -361,14 +361,35 @@ pre code span {
 }
 
 /* ─── Home page ───────────────────────────────────────────────── */
-/* While the example plays, the lines that are running stand out. */
+/* While the example plays, the lines that are running are marked. The others keep their full contrast. */
 .walkthrough .line {
-  transition: opacity 500ms ease;
+  display: inline-block;
+  min-width: calc(100% + 2rem);
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  transition: background-color 500ms ease, box-shadow 500ms ease;
 }
-.walkthrough[data-step='mia'] .line:not([data-part='mia']),
-.walkthrough[data-step='owen'] .line:not([data-part='owen']),
-.walkthrough[data-step='ask'] .line:not([data-part='ask']) {
-  opacity: 0.55;
+.walkthrough[data-step='mia'] .line[data-part='mia'],
+.walkthrough[data-step='owen'] .line[data-part='owen'],
+.walkthrough[data-step='ask'] .line[data-part='ask'] {
+  background-color: color-mix(in oklab, var(--foreground) 4%, transparent);
+  box-shadow: inset 2px 0 var(--accent);
+}
+
+/* The two samples next to each other end at the same height, in every language. */
+@media (width >= 64rem) {
+  .call .tabs {
+    display: flex;
+    flex-direction: column;
+    margin-block: 0;
+  }
+  .call .tab-panel:not([hidden]) {
+    display: grid;
+    flex: 1;
+  }
+  .call .code-frame {
+    margin-bottom: 0;
+  }
 }
 
 /* Three dots while the app thinks of its answer. */

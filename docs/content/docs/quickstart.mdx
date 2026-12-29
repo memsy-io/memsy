@@ -151,21 +151,39 @@ Get a key, install the SDK, send something to remember, and search for it. Pick 
         ```python
         import time
 
-        while client.status(event_ids=result.event_ids).pending_ids:
+        for _ in range(60):  # a minute at most
+            status = client.status(event_ids=result.event_ids)
+            if not status.pending_ids:
+                break
             time.sleep(1)
+
+        if status.failed_ids:
+            raise SystemExit(f"Memsy could not process: {status.failed_ids}")
+        if status.pending_ids:
+            raise SystemExit("Still processing after a minute. Try the search later.")
         ```
       </Tab>
       <Tab title="Node">
         ```ts
-        while ((await client.status(result.eventIds)).pendingIds.length > 0) {
+        let status = await client.status(result.eventIds);
+        for (let i = 0; i < 60 && status.pendingIds.length > 0; i++) { // a minute at most
           await new Promise((resolve) => setTimeout(resolve, 1000));
+          status = await client.status(result.eventIds);
+        }
+
+        if (status.failedIds.length > 0) {
+          throw new Error(`Memsy could not process: ${status.failedIds.join(', ')}`);
+        }
+        if (status.pendingIds.length > 0) {
+          throw new Error('Still processing after a minute. Try the search later.');
         }
         ```
       </Tab>
       <Tab title="cURL">
         ```bash
         # Use the event_ids from the previous response.
-        # Repeat until "pending_ids" is empty.
+        # Repeat until "pending_ids" is empty, for a minute at most.
+        # Anything in "failed_ids" will not become a memory.
         curl -X POST "$MEMSY_BASE_URL/status" \
           -H "Authorization: Bearer $MEMSY_API_KEY" \
           -H "Content-Type: application/json" \

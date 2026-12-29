@@ -11,7 +11,7 @@ Every memory starts with one person. When enough people say the same thing, Mems
 
 | From | To | When |
 |---|---|---|
-| A person | Their role | 2 people in the role said it |
+| A person | Their role | 2 people in the same role and team said it |
 | A role | Their team | 3 roles on the team know it |
 | A team | The org | 5 teams know it |
 
@@ -19,8 +19,10 @@ A few things to know:
 
 - **It takes a while.** Memsy looks for new agreement about once an hour, so a shared memory doesn't appear the moment the second person speaks.
 - **The original stays.** Everyone keeps their own memory. The shared one is a new memory, written so that it makes sense without the conversation it came from.
-- **Personal facts stay personal.** "I prefer dark mode" isn't useful to a role, so Memsy leaves it where it is. Facts that are too vague are skipped too.
-- **Without a role, it takes more people.** When events carry no `role_id`, there is no role to share with. Then 5 people have to say the same thing, and it goes straight to the org.
+- **Personal facts stay personal.** "I prefer dark mode" isn't useful to a role, so Memsy leaves it where it is. Facts that are too vague or too short are skipped too, so a full sentence works better than a few words.
+- **The team counts too.** When events carry a `team_id`, two Support people on different teams don't add up to 2. When events carry only a `role_id`, anyone in the role counts.
+- **Send a `role_id` with every `team_id`.** Sharing starts with the role. With a `team_id` alone, 2 people are enough, and what they said can show up for the whole org, not only their team.
+- **With neither, it takes more people.** Then 5 people have to say the same thing, and it goes straight to the org.
 - **Memories from personal connectors are never shared.** What comes from someone's own Google Drive or OneDrive stays theirs.
 
 <Note>
@@ -41,7 +43,7 @@ Create your roles and teams [with the SDK](/docs/onboarding) or in [Memsy Studio
             actor_id="mia",
             session_id="chat_1",
             kind="user_message",
-            content="Refunds over $500 need a manager to approve them.",
+            content="Refunds over $500 must be approved by a manager.",
             role_id="role_support",
             team_id="team_cx",
         ),
@@ -55,7 +57,7 @@ Create your roles and teams [with the SDK](/docs/onboarding) or in [Memsy Studio
         actorId: 'mia',
         sessionId: 'chat_1',
         kind: 'user_message',
-        content: 'Refunds over $500 need a manager to approve them.',
+        content: 'Refunds over $500 must be approved by a manager.',
         roleId: 'role_support',
         teamId: 'team_cx',
       },
@@ -73,7 +75,7 @@ Create your roles and teams [with the SDK](/docs/onboarding) or in [Memsy Studio
             "actor_id": "mia",
             "session_id": "chat_1",
             "kind": "user_message",
-            "content": "Refunds over $500 need a manager to approve them.",
+            "content": "Refunds over $500 must be approved by a manager.",
             "role_id": "role_support",
             "team_id": "team_cx"
           }
@@ -83,7 +85,7 @@ Create your roles and teams [with the SDK](/docs/onboarding) or in [Memsy Studio
   </Tab>
 </Tabs>
 
-So far this is Mia's memory. Once Owen, also in Support, says the same in his own words, it becomes something Support knows.
+So far this is Mia's memory. Once Owen, in the same role and team, says the same in his own words, it becomes something Support knows.
 
 ## 2. Send the same ids when you search
 

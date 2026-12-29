@@ -1,3 +1,5 @@
+const link = (name: string, href: string) => (href ? `**[${name}](${href})**` : `**${name}**`)
+
 /** How a component reads in Markdown. Anything not listed keeps only its contents. */
 const OPENING: Record<string, (name: string, href: string) => string> = {
   Tab: (name) => `**${name}**`,
@@ -5,7 +7,10 @@ const OPENING: Record<string, (name: string, href: string) => string> = {
   Step: (name) => `### ${name}`,
   Accordion: (name) => `### ${name}`,
   CodeFile: (name) => `**${name}**`,
-  Card: (name, href) => (href ? `**[${name}](${href})**` : `**${name}**`),
+  Card: link,
+  StartCard: link,
+  Section: (name) => `## ${name}`,
+  Fact: (name) => `### ${name}`,
 }
 const CALLOUTS = ['Note', 'Tip', 'Info', 'Warning', 'Check']
 
@@ -13,8 +18,12 @@ const CALLOUTS = ['Note', 'Tip', 'Info', 'Warning', 'Check']
  * An MDX page as plain Markdown, for people who paste it into a chat and for
  * agents that read it. In this repo every component tag has a line of its own
  * and its contents are indented by two spaces, which is all this relies on.
+ *
+ * With `site`, links to our own pages get it in front, so that they still work
+ * after the text has been pasted somewhere else.
  */
-export function toMarkdown(mdx: string): string {
+export function toMarkdown(mdx: string, site = ''): string {
+  const absolute = (text: string) => text.replaceAll('](/', `](${site}/`)
   const out: string[] = []
   let depth = 0
   let quote = ''
@@ -33,7 +42,7 @@ export function toMarkdown(mdx: string): string {
 
     const tag = raw.match(/^\s*<(\/?)([A-Z]\w*)([^>]*?)(\/?)>\s*$/)
     if (!tag) {
-      out.push(quote ? (quote + line).trimEnd() : line)
+      out.push(absolute(quote ? (quote + line).trimEnd() : line))
       continue
     }
 
@@ -45,7 +54,7 @@ export function toMarkdown(mdx: string): string {
       quote = closing ? '' : '> '
       if (!closing) out.push(`> **${attribute('title') || component}**`, '>')
     } else if (!closing && OPENING[component]) {
-      out.push('', OPENING[component](attribute('title') || attribute('name'), attribute('href')), '')
+      out.push('', absolute(OPENING[component](attribute('title') || attribute('name'), attribute('href'))), '')
     }
   }
 

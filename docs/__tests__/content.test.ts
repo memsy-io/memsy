@@ -23,6 +23,18 @@ describe('content', () => {
     }
   })
 
+  it('tells a story that Memsy would share', () => {
+    // Memsy only shares a short fact when it has a word like this one in it. Without it, people
+    // who copy the sample wait for a shared memory that never comes.
+    for (const said of [STORY.mia, STORY.owen, STORY.memory]) expect(said).toContain('approved')
+    expect(pages.filter(({ text }) => /need a manager/.test(text)).map(({ file }) => file)).toEqual([])
+  })
+
+  it('never waits for a memory without a limit', () => {
+    const endless = pages.filter(({ text }) => /while.*pending/i.test(text)).map(({ file }) => file)
+    expect(endless).toEqual([])
+  })
+
   it('gives every step a title', () => {
     // Without one, a step has no heading and no place in the contents list.
     const untitled = pages.filter(({ text }) => /<Step(?! title="[^"]+")[ >]/.test(text)).map(({ file }) => file)

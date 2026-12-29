@@ -101,7 +101,7 @@ export function AppArt() {
           <Image src={siteConfig.logo.src} alt="" width={20} height={14} />
         </span>
         <p className="max-w-[34ch] rounded-2xl rounded-bl-md border border-border bg-background px-4 py-2.5">
-          Not on your own. <span className="start-mark">Refunds over $500 need a manager.</span>
+          Not on your own. <span className="start-mark">Refunds over $500 must be approved by a manager.</span>
         </p>
       </div>
       <p className="pl-12 text-[0.8125rem] text-muted-foreground">Learned from Mia and Owen</p>
