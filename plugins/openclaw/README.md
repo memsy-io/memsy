@@ -118,7 +118,7 @@ A set plugin-config value wins; the env vars below are the fallback when the con
 | `MEMSY_ACTOR_ID=<id>` | — | Pin a stable `actor_id` (top precedence). Otherwise resolved as: config-file `actor_id` → `sha256("<profile>\|<git-email>")` → `sha256("<profile>\|<user>@<host>")` |
 | `MEMSY_DEFAULT_ROLE_IDS=a,b` | — | Comma-separated default role IDs — search filters + single-default ingest attribution (also read from `~/.memsy/config.json`) |
 | `MEMSY_DEFAULT_TEAM_IDS=a,b` | — | Comma-separated default team IDs — same as roles |
-| `MEMSY_BASE_URL=https://...` | `baseUrl` | Override the Memsy API URL (self-hosted installations) |
+| `MEMSY_BASE_URL=https://...` | `baseUrl` | Override the Memsy API URL. Default: `https://api.memsy.io/v1` |
 | `MEMSY_PROFILE=<name>` | — | Selects which profile slice to load from `~/.memsy/config.json` (defaults, `actor_id`) and is a component of the derived `actor_id` — not merely informational. Switch API keys by restarting with a new `MEMSY_API_KEY` or a different active profile. |
 
 > **Config file precedence.** A per-project `./.memsy/config.json` is used **exclusively** when present — it is *not* merged key-by-key with `~/.memsy/config.json` (this matches the MCP, so your `actor_id` stays aligned across hosts). Make a project config complete: if it omits `api_key`, the global key is **not** inherited.
