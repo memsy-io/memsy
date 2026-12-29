@@ -62,7 +62,7 @@ const EXCLUDED: Record<string, Record<string, string>> = {
   'slack-bot.mdx': {
     '# serve.py -- an HTTP endpoint in place of SocketModeHandler':
       'The serverless deployment variant. It replaces app.py\'s SocketModeHandler rather than joining it, so it cannot appear in a listing of the Socket Mode recipe.',
-    'EventPayload(':
+    'channel = f"slack_{event[\'channel\']}"':
       'The optional team-wide recall variant, which the listing deliberately omits.',
     'recalled = memsy.search(':
       'The optional team-wide recall variant, which the listing deliberately omits.',

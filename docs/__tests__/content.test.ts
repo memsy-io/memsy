@@ -30,6 +30,16 @@ describe('content', () => {
     expect(pages.filter(({ text }) => /need a manager/.test(text)).map(({ file }) => file)).toEqual([])
   })
 
+  it('never sends a team without a role', () => {
+    // Memsy shares what a team without a role agrees on with the whole org.
+    const alone = pages.flatMap(({ file, text }) =>
+      [...text.matchAll(/EventPayload\(([\s\S]*?)\n\s*\)/g)]
+        .filter(([event]) => event.includes('team_id') && !event.includes('role_id'))
+        .map(() => file),
+    )
+    expect(alone).toEqual([])
+  })
+
   it('never waits for a memory without a limit', () => {
     const endless = pages.filter(({ text }) => /while.*pending/i.test(text)).map(({ file }) => file)
     expect(endless).toEqual([])

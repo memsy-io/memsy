@@ -59,7 +59,7 @@ export function SharingTree() {
           <strong className="block font-medium text-foreground">People</strong> Each says it in their own words
         </span>
         <span className="text-center">
-          <strong className="block font-medium text-foreground">Role</strong> 2 people in it said it
+          <strong className="block font-medium text-foreground">Role</strong> 2 of its people on one team said it
         </span>
         <span className="text-center">
           <strong className="block font-medium text-foreground">Team</strong> 3 of its roles know it
