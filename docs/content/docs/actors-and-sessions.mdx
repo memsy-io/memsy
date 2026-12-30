@@ -38,6 +38,23 @@ With a [business key](/docs/business-keys), `actor_id` is always your end user, 
     </Tab>
   </Tabs>
 
+Searching for one actor leaves out what their role and team have learned, unless you also send `role_ids` and `team_ids`. See [Shared Memory](/docs/shared-memory).
+
+## One user, several actors
+
+One user can write as several actors. An `actor_id` is only a label on the event, so one API key can send as many as you like, and you never register them. The usual reason is one person with several agents:
+
+| Event sent by | `actor_id` |
+|---|---|
+| Mia, in Claude | `mia-claude` |
+| Mia, in Cursor | `mia-cursor` |
+
+What this changes:
+
+- **Each actor has its own memories.** A search for `mia-claude` doesn't find what `mia-cursor` remembers. Use one `actor_id` for both if Mia's agents should know the same things.
+- **Sharing counts actors, not people.** If Mia says the same thing in Claude and in Cursor, that counts as 2, which is enough to share it with her role. If you use [Shared Memory](/docs/shared-memory), give each person one `actor_id`.
+- **With a business key, keep one actor per end user.** The `actor_id` is what keeps your users apart.
+
 ## `session_id` — *where in the conversation*
 
 The session is the immediate context window the event belongs to — a conversation, a thread, a job run.
@@ -210,14 +227,16 @@ read, so both are drawn from the memories' `created_at`:
 | `first_memory_at` | `min(created_at)` — when the actor's oldest surviving memory was written | The actor's creation time. It moves *forward* when the oldest memory is reaped or decays away. |
 | `last_memory_at` | `max(created_at)` — when the actor's newest memory was written | A "last used" signal. Only a *write* advances it — reads never do, so an actor searched daily can still show a months-old value. |
 
-**Counts can be short.** When `truncated` is `true`, the server hit its row-scan cap before
-reading every memory in the org. The actors listed are real, but the list may be incomplete
-and every `memory_count` is an **under-count** — treat the counts as unusable while it is
-set. That is also why there is no sort by count: it would rank on a number known to be wrong.
+**Counts can be short.** In a large org, Memsy may stop before it has read every memory. The response then has `truncated: true`, which means:
 
-**New actors take a moment to appear.** An actor whose events have not been extracted into
-memories yet is not listed, and `get` returns 404 for it. After your first `ingest`, wait for
-extraction to finish — see **[Async Processing](/docs/async-processing)**.
+- The actors in the list are real, but some may be missing.
+- Every `memory_count` is too low, so don't use the counts.
+- You can't sort by count for the same reason: the order could be wrong.
+
+**New actors take a moment to appear.** An actor is listed once its first memory is ready. Until then:
+
+- It isn't in the list, and `get` returns a 404.
+- `ingest()` returning doesn't mean the memory is ready. [Async Processing](/docs/async-processing) shows how to wait for it.
 
 ## Shared actor IDs vs. isolation
 

@@ -1,11 +1,13 @@
-import type { Node, Root } from 'fumadocs-core/page-tree'
+import type { Item, Node, Root } from 'fumadocs-core/page-tree'
 
 export type DocsTabId = 'guides' | 'cookbooks' | 'api'
+
+const HOME = '/docs'
 
 export interface DocsTab {
   id: DocsTabId
   label: string
-  /** First page in the tab — used as the tab's link target. */
+  /** The page the tab opens. */
   defaultUrl: string
 }
 
@@ -13,12 +15,12 @@ export interface DocsTab {
  * Top-level tabs displayed above the sidebar. Conceptual / how-to content
  * (`guides`), the end-to-end recipes (`cookbooks`), and the typed reference
  * (`api`). Order is the reading order: recipes sit next to the guides they
- * build on, reference last.
+ * build on, reference last. The home page is in none of them: the logo opens it.
  */
 export const DOCS_TABS: DocsTab[] = [
-  { id: 'guides', label: 'Guides', defaultUrl: '/docs' },
+  { id: 'guides', label: 'Docs', defaultUrl: '/docs/quickstart' },
   { id: 'cookbooks', label: 'Cookbooks', defaultUrl: '/docs/cookbooks' },
-  { id: 'api', label: 'API Reference', defaultUrl: '/docs/memsy-client' },
+  { id: 'api', label: 'API Reference', defaultUrl: '/docs/reference/python/memsy-client' },
 ]
 
 /**
@@ -101,4 +103,14 @@ export function activeTabForPath(
   pathname: string,
 ): DocsTabId {
   return classification.get(pathname) ?? 'guides'
+}
+
+/** The tab to mark as current. The home page belongs to the logo, so there it is none of them. */
+export function highlightedTab(classification: Map<string, DocsTabId>, pathname: string): DocsTabId | undefined {
+  return pathname === HOME ? undefined : activeTabForPath(classification, pathname)
+}
+
+/** What the menu calls a page: its title, except for the home page, whose title is for the browser tab. */
+export function menuLabel(page: Item): Item['name'] {
+  return page.url === HOME ? 'Home' : page.name
 }

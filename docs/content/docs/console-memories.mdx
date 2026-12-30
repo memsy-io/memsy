@@ -77,7 +77,7 @@ Pagination is stable across pages — the server always sorts by your chosen sor
     while True:
         page = client.memories.list(limit=page_size, offset=offset)
         for m in page.items:
-            process(m)
+            handle(m)
         offset += page_size
         if offset >= page.total:
             break
@@ -90,7 +90,7 @@ Pagination is stable across pages — the server always sorts by your chosen sor
 
     while (true) {
       const page = await client.memories.list({ limit: pageSize, offset });
-      for (const m of page.items) await process(m);
+      for (const m of page.items) await handle(m);
       offset += pageSize;
       if (offset >= page.total) break;
     }

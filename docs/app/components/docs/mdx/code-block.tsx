@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 interface CodeBlockProps {
@@ -11,9 +11,10 @@ interface CodeBlockProps {
 
 export function CodeBlock({ children, title, className }: CodeBlockProps) {
   const [copied, setCopied] = useState(false)
+  const content = useRef<HTMLDivElement>(null)
 
   const handleCopy = async () => {
-    const code = document.querySelector('.code-block-content')?.textContent
+    const code = content.current?.textContent
     if (code) {
       await navigator.clipboard.writeText(code)
       setCopied(true)
@@ -24,7 +25,7 @@ export function CodeBlock({ children, title, className }: CodeBlockProps) {
   return (
     <div className={cn('my-6 rounded-lg overflow-hidden border border-border', className)}>
       {title && (
-        <div className="flex items-center justify-between px-4 py-2 bg-gray-100 dark:bg-gray-800 border-b border-border">
+        <div className="flex items-center justify-between px-4 py-2 bg-muted border-b border-border">
           <span className="text-sm font-medium text-muted-foreground">{title}</span>
           <button
             onClick={handleCopy}
@@ -34,7 +35,7 @@ export function CodeBlock({ children, title, className }: CodeBlockProps) {
           </button>
         </div>
       )}
-      <div className="code-block-content bg-[#fafafa] dark:bg-[#1a1a1f] overflow-x-auto">
+      <div ref={content} className="bg-card overflow-x-auto p-4">
         {children}
       </div>
     </div>

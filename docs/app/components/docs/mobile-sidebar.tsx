@@ -2,26 +2,21 @@
 
 import { useEffect, useMemo, useRef, useCallback, TouchEvent, useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { siteConfig } from '@/lib/theme-config'
-import { getPageIcon, getSectionIcon } from '@/lib/page-icons'
+import { getPageIcon } from '@/lib/page-icons'
 import { QuickLinks } from './quick-links'
 import {
   DOCS_TABS,
   activeTabForPath,
   classifyTree,
   filterTreeByTab,
-  type DocsTabId,
+  highlightedTab,
+  menuLabel,
 } from '@/lib/docs-tabs'
-import { BookOpen, ChefHat, Code } from 'lucide-react'
 import type { Root, Node } from 'fumadocs-core/page-tree'
-
-const MOBILE_TAB_ICONS: Record<DocsTabId, typeof BookOpen> = {
-  guides: BookOpen,
-  cookbooks: ChefHat,
-  api: Code,
-}
 
 interface MobileSidebarProps {
   tree: Root
@@ -44,6 +39,7 @@ export function MobileSidebar({ tree, isOpen, onClose }: MobileSidebarProps) {
 
   const classification = useMemo(() => classifyTree(tree), [tree])
   const activeTab = activeTabForPath(classification, pathname)
+  const highlighted = highlightedTab(classification, pathname)
   const visibleNodes = useMemo(
     () => filterTreeByTab(tree, activeTab),
     [tree, activeTab],
@@ -150,8 +146,8 @@ export function MobileSidebar({ tree, isOpen, onClose }: MobileSidebarProps) {
       >
         {/* Header */}
         <div className="flex items-center justify-between h-16 px-4 border-b border-border">
-          <Link href="/" className="font-semibold text-lg" onClick={onClose}>
-            {siteConfig.name}
+          <Link href="/docs" aria-label="Memsy docs home" className="flex min-h-[44px] items-center" onClick={onClose}>
+            <Image src={siteConfig.logo.src} alt="" width={siteConfig.logo.width} height={siteConfig.logo.height} />
           </Link>
           <button
             onClick={onClose}
@@ -169,8 +165,7 @@ export function MobileSidebar({ tree, isOpen, onClose }: MobileSidebarProps) {
           {/* Section tabs */}
           <div className="mb-4 flex gap-1 border-b border-border -mx-1 px-1">
             {DOCS_TABS.map((tab) => {
-              const Icon = MOBILE_TAB_ICONS[tab.id]
-              const isActive = activeTab === tab.id
+              const isActive = highlighted === tab.id
               return (
                 <Link
                   key={tab.id}
@@ -178,13 +173,12 @@ export function MobileSidebar({ tree, isOpen, onClose }: MobileSidebarProps) {
                   onClick={onClose}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'inline-flex items-center gap-2 px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors',
+                    'inline-flex items-center min-h-[44px] px-3 text-sm font-medium whitespace-nowrap border-b-2 -mb-px transition-colors',
                     isActive
-                      ? 'border-[var(--accent)] text-[var(--accent)]'
+                      ? 'border-[var(--accent)] text-foreground'
                       : 'border-transparent text-muted-foreground hover:text-foreground',
                   )}
                 >
-                  <Icon aria-hidden="true" className="w-4 h-4" />
                   {tab.label}
                 </Link>
               )
@@ -194,7 +188,7 @@ export function MobileSidebar({ tree, isOpen, onClose }: MobileSidebarProps) {
           <MobileSidebarNodes nodes={visibleNodes} pathname={pathname} onNavigate={onClose} />
 
           <div className="mt-8 pt-5 border-t border-border">
-            <QuickLinks variant="mobile" onNavigate={onClose} />
+            <QuickLinks variant="mobile" />
           </div>
         </nav>
       </div>
@@ -210,11 +204,11 @@ interface MobileSidebarNodesProps {
 
 function MobileSidebarNodes({ nodes, pathname, onNavigate }: MobileSidebarNodesProps) {
   return (
-    <div className="space-y-1">
+    <ul className="space-y-1">
       {nodes.map((node, index) => (
         <MobileSidebarNode key={index} node={node} pathname={pathname} onNavigate={onNavigate} />
       ))}
-    </div>
+    </ul>
   )
 }
 
@@ -228,26 +222,16 @@ function MobileSidebarNode({ node, pathname, onNavigate }: MobileSidebarNodeProp
   const [isExpanded, setIsExpanded] = useState(true)
 
   if (node.type === 'separator') {
-    const name = typeof node.name === 'string' ? node.name : ''
-    const SectionIcon = getSectionIcon(name)
-    return (
-      <div className="pt-4 first:pt-0">
-        <h5 className="flex items-center gap-2 text-sm font-semibold text-foreground mb-1.5 px-2">
-          {SectionIcon ? (
-            <SectionIcon
-              aria-hidden="true"
-              className="w-3.5 h-3.5 text-muted-foreground"
-            />
-          ) : null}
-          {node.name}
-        </h5>
-      </div>
-    )
+    return <li className="list-none px-2 pt-6 pb-1.5 text-sm font-medium text-foreground first:pt-0">{node.name}</li>
   }
 
   if (node.type === 'folder') {
+    // A folder of folders is the whole tab, whose name is in the header already.
+    if (node.children.every((child) => child.type === 'folder')) {
+      return node.children.map((child, index) => <MobileSidebarNode key={index} node={child} pathname={pathname} onNavigate={onNavigate} />)
+    }
     return (
-      <div>
+      <li className="list-none">
         <button
           onClick={() => setIsExpanded(!isExpanded)}
           aria-expanded={isExpanded}
@@ -271,7 +255,7 @@ function MobileSidebarNode({ node, pathname, onNavigate }: MobileSidebarNodeProp
             ))}
           </ul>
         )}
-      </div>
+      </li>
     )
   }
 
@@ -283,10 +267,11 @@ function MobileSidebarNode({ node, pathname, onNavigate }: MobileSidebarNodeProp
       <Link
         href={node.url}
         onClick={onNavigate}
+        aria-current={isActive ? 'page' : undefined}
         className={cn(
           'flex items-center gap-3 py-2 px-2 text-sm transition-colors rounded-md min-h-[44px]',
           isActive
-            ? 'text-[var(--accent)] font-medium bg-[var(--accent-muted)]'
+            ? 'bg-foreground/[0.07] text-foreground'
             : 'text-muted-foreground hover:text-foreground hover:bg-muted',
         )}
       >
@@ -297,7 +282,7 @@ function MobileSidebarNode({ node, pathname, onNavigate }: MobileSidebarNodeProp
             isActive ? 'text-[var(--accent)]' : 'text-muted-foreground',
           )}
         />
-        <span>{node.name}</span>
+        <span>{menuLabel(node)}</span>
       </Link>
     </li>
   )

@@ -5,14 +5,16 @@ export const siteConfig = {
   url: "https://docs.memsy.io",
 
   logo: {
-    srcLight: "/logo_light.jpeg",
-    srcDark: "/logo_dark.jpeg",
+    // The same mark as memsy.io. It is transparent, so one file works in both themes.
+    src: "/logo.png",
     alt: "Memsy",
-    width: 72,
-    height: 72,
+    width: 40,
+    height: 28,
   },
 
   links: {
+    console: "https://app.memsy.io/sign-up",
+    website: "https://memsy.io",
     github: "https://github.com/memsy-io/memsy",
     discord: "",
     twitter: "",
@@ -22,8 +24,10 @@ export const siteConfig = {
   footer: {
     copyright: `© ${new Date().getFullYear()} Memsy. All rights reserved.`,
     links: [
+      { label: "memsy.io", href: "https://memsy.io" },
       { label: "Sign In", href: "https://app.memsy.io" },
       { label: "PyPI", href: "https://pypi.org/project/memsy/" },
+      { label: "npm", href: "https://www.npmjs.com/package/@memsy-io/memsy" },
       {
         label: "GitHub",
         href: "https://github.com/memsy-io/memsy",
@@ -35,7 +39,8 @@ export const siteConfig = {
 export const themeConfig = {
   colors: {
     light: {
-      accent: "#ff3d7f",
+      // Darker than the brand pink, which is too pale to read on white.
+      accent: "#d0114f",
       accentForeground: "#ffffff",
       accentMuted: "rgba(255, 61, 127, 0.1)",
     },
@@ -52,17 +57,16 @@ export const themeConfig = {
       titleBar: "#f3f3f4",
     },
     dark: {
-      background: "#0e0e10",
+      background: "#0b0b0d",
       titleBar: "#141416",
     },
   },
 
   ogImage: {
-    gradient: "linear-gradient(135deg, #050506 0%, #1c1c1f 50%, #ff3d7f 100%)",
+    gradient: "linear-gradient(90deg, #ff3d7f, #ff7233 25%, #ffd66b 45%, #27c93f 68%, #2f5bff)",
+    background: "#050506",
     titleColor: "#ffffff",
-    sectionColor: "#ff3d7f",
-    // TODO: replace with the real absolute logo URL once deployed.
-    logoUrl: "https://docs.memsy.io/logo_dark.jpeg",
+    sectionColor: "#afafaf",
   },
 };
 

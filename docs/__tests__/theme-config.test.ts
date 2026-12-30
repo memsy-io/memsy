@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import { siteConfig, themeConfig, getCSSVariables } from '../lib/theme-config'
 
@@ -11,8 +12,7 @@ describe('theme-config', () => {
 
     it('should have logo configuration', () => {
       expect(siteConfig.logo).toBeDefined()
-      expect(siteConfig.logo.srcLight).toBeDefined()
-      expect(siteConfig.logo.srcDark).toBeDefined()
+      expect(existsSync(`public${siteConfig.logo.src}`)).toBe(true)
       expect(siteConfig.logo.width).toBeGreaterThan(0)
       expect(siteConfig.logo.height).toBeGreaterThan(0)
     })

@@ -1,10 +1,14 @@
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { themeConfig, siteConfig } from '@/lib/theme-config'
 
 // Default Node.js runtime (Fluid Compute on Vercel) — explicit edge
 // runtime was hanging Turbopack production builds during page-data
 // collection, and is no longer recommended.
+
+const logo = `data:image/png;base64,${readFileSync(join(process.cwd(), 'public', siteConfig.logo.src)).toString('base64')}`
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
@@ -27,28 +31,12 @@ export async function GET(request: NextRequest) {
           flexDirection: 'column',
           width: '100%',
           height: '100%',
-          background: themeConfig.ogImage.gradient,
-          padding: '60px',
+          background: themeConfig.ogImage.background,
+          padding: '64px',
         }}
       >
-        {/* Logo placeholder */}
-        <div style={{ display: 'flex', alignItems: 'flex-start' }}>
-          <div
-            style={{
-              display: 'flex',
-              width: '48px',
-              height: '48px',
-              background: `linear-gradient(135deg, ${themeConfig.colors.dark.accent} 0%, ${themeConfig.colors.light.accent} 100%)`,
-              borderRadius: '12px',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <span style={{ fontSize: '24px', color: '#fff', fontWeight: 700 }}>
-              {siteConfig.name.charAt(0)}
-            </span>
-          </div>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- this renders to a picture, not a page */}
+        <img src={logo} width={158} height={112} alt="" />
 
         {/* Section name */}
         <div
@@ -82,6 +70,9 @@ export async function GET(request: NextRequest) {
         >
           {title}
         </div>
+
+        {/* A hairline in the colours of the logo */}
+        <div style={{ marginTop: '44px', width: '100%', height: '4px', background: themeConfig.ogImage.gradient }} />
       </div>
     ),
     {

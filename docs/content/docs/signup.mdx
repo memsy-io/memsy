@@ -24,7 +24,7 @@ Before you can use the SDK you need a Memsy account, an organization, and an API
   <Step title="Generate an API key">
     Open **Settings → API Keys** (org admins only). If you're a member, ask an admin to issue you a key, then generate it from **Settings → My API Keys**.
 
-    1. Click **Create key**, give it a human-readable label (`local-dev`, `ci`, `prod-worker`).
+    1. Click **Create Key** and give it a name you will recognize later (`local-dev`, `ci`, `prod-worker`).
     2. Copy the key immediately — it's shown **only once** and looks like:
 
        ```
@@ -32,12 +32,8 @@ Before you can use the SDK you need a Memsy account, an organization, and an API
        ```
   </Step>
 
-  <Step title="Grab your base URL">
-    The dashboard also shows your **API base URL** (for example `https://api.memsy.io/v1`). Copy it — the SDK needs both the key and the URL.
-  </Step>
-
   <Step title="Store the credentials">
-    Never paste credentials into source code. Set them as environment variables:
+    The SDK needs your key and the base URL, which is `https://api.memsy.io/v1`. Never paste the key into source code. Set both as environment variables:
 
     ```bash
     export MEMSY_BASE_URL="https://api.memsy.io/v1"
@@ -48,7 +44,7 @@ Before you can use the SDK you need a Memsy account, an organization, and an API
   </Step>
 </Steps>
 
-## Rotate or revoke a key
+## Replace or revoke a key
 
 Back in **Settings → API Keys**, an org admin can revoke a key at any time; it stops working within a few minutes at most. To replace a user key, create a new one, switch your clients to it, then revoke the old one. [Business keys](/docs/business-keys#rotate-revoke-delete) also have a **Rotate** action.
 

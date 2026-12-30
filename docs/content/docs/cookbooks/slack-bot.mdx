@@ -239,33 +239,37 @@ If you only want Slack **content** in Memsy — no bot, no code — the [Slack c
   </Step>
 
   <Step title="Optional: recall across the whole team">
-    Per-actor recall means the bot remembers *you*. Often what a team actually wants is for it to remember *the team* — so a question about a decision surfaces the answer whoever made it.
+    Per-actor recall means the bot remembers *you*. Often what a team actually wants is for it to remember *the team* — so that what people in a channel agree on is there for everyone in it. A fact is shared once two of them have said it, which Memsy checks about once an hour: see [Shared Memory](/docs/shared-memory).
 
-    Tag events with a team at ingest time:
+    Tag events with the channel at ingest time, as the role and as the team. Both matter: with a `team_id` alone, a shared fact is not kept to the channel.
 
     ```python
+    channel = f"slack_{event['channel']}"
+
     EventPayload(
         actor_id=actor,
         session_id=session,
         kind="user_message",
         content=question,
-        team_id=f"slack_{event['channel']}",   # the channel is the team
+        role_id=channel,
+        team_id=channel,
     )
     ```
 
-    Then pass the team on recall, which widens results to include team-promoted memories:
+    Then pass both on recall, which adds what the channel has learned to the results:
 
     ```python
     recalled = memsy.search(
         question,
         actor_id=actor,
-        team_ids=[f"slack_{event['channel']}"],
+        role_ids=[channel],
+        team_ids=[channel],
         limit=5,
     )
     ```
 
     <Warning>
-    This makes one person's messages reachable by everyone else in the channel. That is the point in a shared channel, and a privacy incident in a DM. Gate it on `event["channel_type"]` if your bot handles both.
+    This lets the bot tell everyone in the channel what two people in it have said. That is the point in a shared channel, and may not be in a group DM. Gate it on `event["channel_type"]` if your bot handles both.
     </Warning>
   </Step>
 

@@ -23,12 +23,6 @@ export default {
           foreground: 'var(--accent-foreground)',
           muted: 'var(--accent-muted)',
         },
-        brand: {
-          pink: '#ff3d7f',
-          blue: '#2f5bff',
-          green: '#94f923',
-          orange: '#ff7a00',
-        },
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],

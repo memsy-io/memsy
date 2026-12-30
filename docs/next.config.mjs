@@ -8,6 +8,12 @@ const nextConfig = {
     // elsewhere in the repo confuse Turbopack's auto-detection.
     root: import.meta.dirname,
   },
+  async rewrites() {
+    return [
+      { source: '/docs.md', destination: '/docs-md' },
+      { source: '/docs/:path*.md', destination: '/docs-md/:path*' },
+    ]
+  },
   async redirects() {
     return [
       { source: '/docs/memsy-client', destination: '/docs/reference/python/memsy-client', permanent: true },

@@ -1,31 +1,11 @@
-import { source } from '@/lib/docs-source'
+import { pageMarkdown, source } from '@/lib/docs-source'
 import { siteConfig, getSiteUrl } from '@/lib/theme-config'
-import fs from 'fs'
-import path from 'path'
 
 export const dynamic = 'force-static'
-
-// Strip MDX/JSX components and frontmatter for plain text
-function stripMdxContent(content: string): string {
-  return content
-    // Remove frontmatter
-    .replace(/^---[\s\S]*?---\n*/m, '')
-    // Remove import statements
-    .replace(/^import\s+.*$/gm, '')
-    // Remove JSX components (self-closing and block)
-    .replace(/<[A-Z][a-zA-Z]*[^>]*\/>/g, '')
-    .replace(/<[A-Z][a-zA-Z]*[^>]*>[\s\S]*?<\/[A-Z][a-zA-Z]*>/g, '')
-    // Remove remaining JSX tags but keep content
-    .replace(/<\/?[A-Z][a-zA-Z]*[^>]*>/g, '')
-    // Clean up extra whitespace
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
-}
 
 export async function GET() {
   const baseUrl = getSiteUrl()
   const pages = source.getPages()
-  const contentDir = path.join(process.cwd(), 'content', 'docs')
 
   // Build llms-full.txt following llmstxt.org format
   let content = `# ${siteConfig.name}
@@ -51,23 +31,7 @@ This document contains the full content of all documentation pages for AI consum
     }
     content += `\n`
 
-    // Try to read the raw MDX content
-    // Page slugs map to file paths: /docs/foo/bar -> content/docs/foo/bar.mdx
-    const slugPath = page.slugs.join('/')
-    const mdxPath = slugPath
-      ? path.join(contentDir, `${slugPath}.mdx`)
-      : path.join(contentDir, 'index.mdx')
-
-    try {
-      if (fs.existsSync(mdxPath)) {
-        const rawContent = fs.readFileSync(mdxPath, 'utf-8')
-        const cleanedContent = stripMdxContent(rawContent)
-        content += cleanedContent
-      }
-    } catch {
-      // Skip if file can't be read
-    }
-
+    content += pageMarkdown(page)
     content += `\n\n---\n\n`
   }
 
