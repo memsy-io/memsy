@@ -236,7 +236,7 @@ read, so both are drawn from the memories' `created_at`:
 **New actors take a moment to appear.** An actor is listed once its first memory is ready. Until then:
 
 - It isn't in the list, and `get` returns a 404.
-- Wait for your first `ingest` to finish. [Async Processing](/docs/async-processing) shows how.
+- `ingest()` returning doesn't mean the memory is ready. [Async Processing](/docs/async-processing) shows how to wait for it.
 
 ## Shared actor IDs vs. isolation
 
