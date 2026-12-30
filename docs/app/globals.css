@@ -144,6 +144,21 @@ pre code span {
   color: var(--shiki-dark);
 }
 
+.tab-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tab-panel {
+  grid-area: 1 / 1;
+}
+
+/* A short sample fills the space of the longest one. */
+.tab-panel:has(> .code-frame:only-child) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* Tabs sit on top of their code as one piece. Text after the code stays outside. */
 .tab-panel > .code-frame:first-child {
   margin-top: 0;
@@ -383,8 +398,7 @@ pre code span {
     flex-direction: column;
     margin-block: 0;
   }
-  .call .tab-panel:not([hidden]) {
-    display: grid;
+  .call .tab-panels {
     flex: 1;
   }
   .call .code-frame {

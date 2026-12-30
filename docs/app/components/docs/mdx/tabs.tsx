@@ -159,26 +159,27 @@ export function Tabs({ children, defaultValue, groupId: explicitGroupId }: TabsP
           })}
         </div>
 
-        {/* Tab panels */}
-        {tabs.map((tab, index) => {
-          const isActive = currentActiveTab === tab.title
-          const tabId = `${tabsId}-tab-${index}`
-          const panelId = `${tabsId}-panel-${index}`
+        {/* All panels share one place, as tall as the tallest, so nothing on the page moves on a switch. */}
+        <div className="tab-panels">
+          {tabs.map((tab, index) => {
+            const isActive = currentActiveTab === tab.title
+            const tabId = `${tabsId}-tab-${index}`
+            const panelId = `${tabsId}-panel-${index}`
 
-          return (
-            <div
-              key={tab.title}
-              role="tabpanel"
-              id={panelId}
-              aria-labelledby={tabId}
-              hidden={!isActive}
-              tabIndex={0}
-              className={cn('tab-panel', !isActive && 'hidden')}
-            >
-              {tab.content}
-            </div>
-          )
-        })}
+            return (
+              <div
+                key={tab.title}
+                role="tabpanel"
+                id={panelId}
+                aria-labelledby={tabId}
+                tabIndex={0}
+                className={cn('tab-panel', !isActive && 'invisible')}
+              >
+                {tab.content}
+              </div>
+            )
+          })}
+        </div>
       </div>
     </TabsContext.Provider>
   )

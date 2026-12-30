@@ -56,7 +56,7 @@ export function SharingTree() {
       </svg>
       <figcaption className="mt-5 grid grid-cols-4 gap-3 text-xs leading-snug text-muted-foreground sm:text-sm">
         <span>
-          <strong className="block font-medium text-foreground">People</strong> Each says it in their own words
+          <strong className="block font-medium text-foreground">People (actors)</strong> Each says it in their own words
         </span>
         <span className="text-center">
           <strong className="block font-medium text-foreground">Role</strong> 2 of its people on one team said it

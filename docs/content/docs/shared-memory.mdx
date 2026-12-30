@@ -20,6 +20,7 @@ A few things to know:
 - **It takes a while.** Memsy looks for new agreement about once an hour, so a shared memory doesn't appear the moment the second person speaks.
 - **The original stays.** Everyone keeps their own memory. The shared one is a new memory, written so that it makes sense without the conversation it came from.
 - **Personal facts stay personal.** "I prefer dark mode" isn't useful to a role, so Memsy leaves it where it is. Facts that are too vague or too short are skipped too, so a longer, specific sentence works better than a few words.
+- **A person means an `actor_id`.** Someone who writes as two actors counts as 2 people. See [One user, several actors](/docs/actors-and-sessions#one-user-several-actors).
 - **The team counts too.** When events carry a `team_id`, two Support people on different teams don't add up to 2. When events carry only a `role_id`, anyone in the role counts.
 - **Send a `role_id` with every `team_id`.** Sharing starts with the role. With a `team_id` alone, 2 people are enough, and what they said can show up for the whole org, not only their team.
 - **With neither, it takes more people.** Then 5 people have to say the same thing, and it goes straight to the org.

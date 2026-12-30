@@ -13,8 +13,8 @@ export function DocsPager({ previous, next }: { previous?: PagerLink; next?: Pag
 
   return (
     <nav aria-label="Next and previous page" className="mt-20 grid gap-4 border-t border-border pt-8 sm:grid-cols-2">
-      {previous && <PagerCard {...previous} label="Previous" />}
-      {next && <PagerCard {...next} label="Next" forward />}
+      {previous && <PagerCard {...previous} label="Previous page" />}
+      {next && <PagerCard {...next} label="Next page" forward />}
     </nav>
   )
 }
@@ -37,8 +37,10 @@ function PagerCard({ name, url, description, label, forward }: PagerLink & { lab
         )}
       />
       <span className="min-w-0 flex-1">
-        <span className="block text-sm text-muted-foreground">{label}</span>
-        <span className="block font-medium">{name}</span>
+        <span className="block font-medium">
+          <span className="sr-only">{label}: </span>
+          {name}
+        </span>
         {description && <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">{description}</span>}
       </span>
     </Link>
